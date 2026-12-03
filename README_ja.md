@@ -37,10 +37,6 @@ Python 3.13 と `requirements.txt` のパッケージを使います。`sh run_a
 
 コードは MIT License、データ（`data/`）と結果・図は CC BY 4.0 です。
 
-## 連絡先
-
-質問や誤りの報告は Issues にお寄せください：https://github.com/m138/japan-sunshine-crashes/issues
-
 ## Zenodo
 
 - データ：https://doi.org/10.5281/zenodo.24773500

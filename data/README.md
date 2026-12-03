@@ -79,7 +79,3 @@ The traffic volume variables in the two datasets were made by the author by aggr
 本データセットの交通量変数は、公益財団法人日本道路交通情報センター（JARTIC）が公開した一般道路の「断面交通量情報」を著者が地点別・日別および地点別・時間別に集計して作成した。原出典：https://www.jartic.or.jp/service/opendata/
 
 The crash records contain no names or other direct personal identifiers. The datasets hold only counts by station and day or hour.
-
-## Contact
-
-Daisuke Matsushita, Osaka Metropolitan University (ORCID [0000-0002-6765-9366](https://orcid.org/0000-0002-6765-9366)). For questions and reports of errors, please open an issue: https://github.com/m138/japan-sunshine-crashes/issues

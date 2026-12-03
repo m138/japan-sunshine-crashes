@@ -199,7 +199,3 @@ Please cite the Zenodo records above. `CITATION.cff` holds the citation of the c
 ### Maps
 
 `results/prefecture_per_hour.csv` holds the rate ratio per 1 h of sunshine by prefecture of the weather station (all injury crashes, crashes involving bicycles, crashes involving motorcycles), with stations as clusters for the standard errors. The 14 forecast regions of Hokkaido are one group. In the interactive map, the color of the circles can be switched to the mean daily sunshine duration at the station in May–September 2019–2025, and the side panel shows the percentage of days in each category of daily sunshine duration (for a station) and the rate ratios by category of the main model (for the whole country, `results/daily_categories.csv`). The land background of the maps (`docs/land.geojson`) is made from the municipal boundaries of the 2020 Population Census (Statistics Bureau of Japan, e-Stat), generalized.
-
-## Contact
-
-Daisuke Matsushita, Osaka Metropolitan University (ORCID [0000-0002-6765-9366](https://orcid.org/0000-0002-6765-9366)). For questions and reports of errors, please open an issue: https://github.com/m138/japan-sunshine-crashes/issues
