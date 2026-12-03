@@ -8,7 +8,7 @@ Datasets for the manuscript "Longer sunshine duration is associated with more ro
 | `station_hour.csv.gz` | Station-hour dataset (225,045 rows): 40 meteorological observatories, July–August, hours 06–18 |
 | `stations.csv` | The 769 weather stations in the datasets |
 
-The code that builds and analyzes these files is at https://github.com/m138/japan-sunshine-crashes.
+The code that builds and analyzes these files is at https://github.com/m138/japan-sunshine-crashes and is archived on Zenodo (https://doi.org/10.5281/zenodo.24773529). This dataset: https://doi.org/10.5281/zenodo.24773500.
 
 License: Creative Commons Attribution 4.0 International (CC BY 4.0).
 

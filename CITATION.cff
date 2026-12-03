@@ -9,6 +9,7 @@ authors:
 license: MIT
 repository-code: "https://github.com/m138/japan-sunshine-crashes"
 version: "1.0.0"
+doi: "10.5281/zenodo.24773529"
 date-released: "2026-12-03"
 keywords:
   - road traffic crashes

@@ -32,3 +32,8 @@ Python 3.13 と `requirements.txt` のパッケージを使います。`sh run_a
 ## ライセンス
 
 コードは MIT License、データ（`data/`）と結果・図は CC BY 4.0 です。
+
+## Zenodo
+
+- データ：https://doi.org/10.5281/zenodo.24773500
+- コード（v1.0.0）：https://doi.org/10.5281/zenodo.24773529

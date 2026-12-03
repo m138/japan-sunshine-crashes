@@ -18,8 +18,8 @@ The repository holds the station-day and station-hour datasets and the code for 
 
 | Record | DOI | License |
 |---|---|---|
-| Datasets (`data/`) | to be added | CC BY 4.0 |
-| Code (this repository, v1.0.0) | to be added | MIT |
+| Datasets (`data/`) | https://doi.org/10.5281/zenodo.24773500 | CC BY 4.0 |
+| Code (this repository, v1.0.0) | https://doi.org/10.5281/zenodo.24773529 | MIT |
 
 ## Contents
 
