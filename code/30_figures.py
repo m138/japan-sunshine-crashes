@@ -18,10 +18,10 @@ def pick_font():
 FONT = pick_font(); print('font:', FONT)
 LW = 1.0   # thinnest line in the figures (pt)
 mpl.rcParams.update({'font.family': FONT, 'font.size': 7, 'axes.titlesize': 7.5, 'axes.labelsize': 7, 'xtick.labelsize': 6.5, 'ytick.labelsize': 6.5,
-    'legend.fontsize': 6.5, 'axes.edgecolor': '#c3c2b7', 'axes.linewidth': LW, 'xtick.color': '#52514e', 'ytick.color': '#52514e', 'axes.labelcolor': '#0b0b0b',
+    'legend.fontsize': 6.5, 'axes.edgecolor': '#c3c2b7', 'axes.linewidth': LW, 'xtick.color': '#52514e', 'ytick.color': '#52514e', 'xtick.labelcolor': '#000000', 'ytick.labelcolor': '#000000', 'axes.labelcolor': '#000000', 'text.color': '#000000',
     'xtick.major.width': LW, 'ytick.major.width': LW, 'xtick.major.size': 2.5, 'ytick.major.size': 2.5, 'axes.spines.top': False, 'axes.spines.right': False,
     'figure.facecolor': 'white', 'axes.facecolor': 'white', 'savefig.dpi': 600, 'pdf.fonttype': 42, 'ps.fonttype': 42, 'axes.unicode_minus': True, 'legend.frameon': False})
-INK = '#0b0b0b'; INK2 = '#52514e'; GRID = '#e1e0d9'; BLUE = '#2a78d6'; ORANGE = '#eb6834'; GRAY = '#898781'; MM = 1 / 25.4
+INK = '#000000'; INK2 = '#52514e'; GRID = '#e1e0d9'; BLUE = '#2a78d6'; ORANGE = '#eb6834'; GRAY = '#898781'; MM = 1 / 25.4
 LEG = dict(frameon=True, facecolor='white', edgecolor='none', framealpha=1, borderpad=0.25)   # white box so that grid lines do not run through legend text
 def panel(ax, s, x=-0.02, y=1.03): ax.text(x, y, s, transform=ax.transAxes, fontsize=8, fontweight='bold', va='bottom', ha='right', color=INK)
 def head(f, ax, letter, title, x, dy=0.012):
@@ -79,7 +79,7 @@ for it in rows:
 ref(ax, False); ax.set_yticks(ys); ax.set_yticklabels(labs); ax.tick_params(axis='y', length=0); ax.set_xlim(0.95, 1.58); ax.set_ylim(-y + 0.4, 0.7)
 ax.grid(axis='x', color=GRID, lw=LW); ax.set_axisbelow(True); ax.spines['left'].set_visible(False)
 ax.set_xlabel('Rate ratio of injury crashes\n(≥11 h versus <1 h of sunshine)')
-ax.text(1.60, 0.62, 'RR (95% CI)', fontsize=8, color=INK2, ha='left', va='bottom', clip_on=False)
+ax.text(1.60, 0.62, 'RR (95% CI)', fontsize=8, color=INK, ha='left', va='bottom', clip_on=False)
 ax.set_position([0.655, 0.09, 0.19, 0.845]); head(f, ax, 'b', 'By party type and time of day\n(May–September)', 0.485)
 
 ax = f.add_subplot(g[1, 0]); panel(ax, 'c', x=-0.12); ref(ax)
@@ -146,14 +146,14 @@ for it in R:
     ax.text(1.03, -y, fmt(r, lo, hi, 3), transform=ax.get_yaxis_transform(), va='center', ha='left', fontsize=6.5, color=INK, clip_on=False); ys.append(-y); labs.append(lb); y += 1
 ax.set_yticks(ys); ax.set_yticklabels(labs); ax.tick_params(axis='y', length=0); ax.spines['left'].set_visible(False); ax.set_xlim(0.98, 1.21); ax.set_ylim(-y + 0.45, 0.65)
 ax.grid(axis='x', color=GRID, lw=LW); ax.set_axisbelow(True); ax.set_xlabel('Ratio (full sunshine versus\n<30 min of sunshine in the hour)'); head(f, ax, 'a', 'All injury crashes: before and after adding traffic volume', 0.012, dy=0.07)
-ax.text(1.03, 0.98, 'Ratio (95% CI)', transform=ax.transAxes, fontsize=6.5, color=INK2, ha='left', va='bottom', clip_on=False)
+ax.text(1.03, 0.98, 'Ratio (95% CI)', transform=ax.transAxes, fontsize=6.5, color=INK, ha='left', va='bottom', clip_on=False)
 ax = axs[1]; ref(ax, False)
 R = [('All injury crashes', ba.point, ba.lo_pct, ba.hi_pct), ('Collisions between\nfour-wheeled vehicles', bc.point, bc.lo_pct, bc.hi_pct)]
 for i, (lb, r, lo, hi) in enumerate(R):
     pt(ax, -i, r, lo, hi, BLUE, horizontal=True, ms=5); ax.text(1.05, -i, fmt(r, lo, hi, 3), transform=ax.get_yaxis_transform(), va='center', ha='left', fontsize=6.5, color=INK, clip_on=False)
 ax.set_yticks([0, -1]); ax.set_yticklabels([x[0] for x in R]); ax.tick_params(axis='y', length=0); ax.spines['left'].set_visible(False); ax.set_xlim(0.98, 1.21); ax.set_ylim(-1.9, 0.9)
 ax.grid(axis='x', color=GRID, lw=LW); ax.set_axisbelow(True); ax.set_xlabel('Rate ratio adjusted for hourly\nmotor vehicle traffic volume'); head(f, ax, 'b', 'Main model by outcome', 0.605, dy=0.07)
-ax.text(1.05, 0.98, 'RR (95% CI)', transform=ax.transAxes, fontsize=6.5, color=INK2, ha='left', va='bottom', clip_on=False); ax.set_xticks([1.0, 1.1, 1.2])
+ax.text(1.05, 0.98, 'RR (95% CI)', transform=ax.transAxes, fontsize=6.5, color=INK, ha='left', va='bottom', clip_on=False); ax.set_xticks([1.0, 1.1, 1.2])
 save(f, 'Fig3')
 
 # ---------- Fig. 4 (single column, 88 mm) ----------
@@ -168,8 +168,8 @@ for i, (k, lb) in enumerate(M):
     ax.text(i - 0.22, b.rr, f'{b.rr:.3f}', ha='right', va='center', fontsize=6.5, color=INK, bbox=box, zorder=2)
     ax.text(i + 0.22, a.rr, f'{a.rr:.3f}', ha='left', va='center', fontsize=6.5, color=INK, bbox=box, zorder=2)
     M[i] = (k, f'{lb}\n{b.p95:.1f} versus\n{b['median']:.1f} °C')
-    ax.text(i, -0.345, f'{rho:+.2f}'.replace('-', '−'), transform=ax.get_xaxis_transform(), ha='center', va='top', fontsize=6.5, color=INK2)
-ax.text(1, -0.285, 'Correlation with sunshine duration', transform=ax.get_xaxis_transform(), ha='center', va='top', fontsize=6.5, color=INK2)
+    ax.text(i, -0.345, f'{rho:+.2f}'.replace('-', '−'), transform=ax.get_xaxis_transform(), ha='center', va='top', fontsize=6.5, color=INK)
+ax.text(1, -0.285, 'Correlation with sunshine duration', transform=ax.get_xaxis_transform(), ha='center', va='top', fontsize=6.5, color=INK)
 ax.set_xticks(range(3)); ax.set_xticklabels([m[1] for m in M]); ax.set_xlim(-0.62, 2.62); ax.set_ylim(0.92, 1.158); ax.set_yticks(np.arange(0.925, 1.126, 0.025))
 ax.set_ylabel('Rate ratio of injury crashes\n(95th percentile versus median)'); ax.grid(axis='y', color=GRID, lw=LW); ax.set_axisbelow(True); ax.legend(loc='upper right', handletextpad=0.2, borderaxespad=0.1, **LEG)
 save(f, 'Fig4')
@@ -182,7 +182,7 @@ for m in range(1, 13):
     a = MS.loc[('all', m)]; n = MS.loc[('night', m)]
     pt(ax, m - 0.14, a.rr, a.lo, a.hi, BLUE); pt(ax, m + 0.14, n.rr, n.lo, n.hi, GRAY, filled=False)
 for x0, x1, lb in [(4.6, 9.4, 'Main analysis'), (9.6, 10.4, 'Validation')]:
-    ax.plot([x0, x1], [1.0345, 1.0345], color=INK2, lw=LW, solid_capstyle='butt'); ax.text((x0 + x1) / 2, 1.0355, lb, ha='center', va='bottom', fontsize=6.5, color=INK2)
+    ax.plot([x0, x1], [1.0345, 1.0345], color=INK2, lw=LW, solid_capstyle='butt'); ax.text((x0 + x1) / 2, 1.0355, lb, ha='center', va='bottom', fontsize=6.5, color=INK)
 ax.set_xticks(range(1, 13)); ax.set_xticklabels(['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']); ax.set_xlim(0.4, 12.6); ax.set_ylim(0.965, 1.04)
 ax.set_xlabel('Month'); ax.set_ylabel('Rate ratio of injury crashes\nper 1 h of sunshine'); ax.grid(axis='y', color=GRID, lw=LW); ax.set_axisbelow(True)
 ax.legend(loc='lower left', handletextpad=0.2, borderaxespad=0.3, ncol=2, columnspacing=1.5, **LEG)
