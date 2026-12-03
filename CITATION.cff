@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use this code or the data, please cite them as below."
+title: "japan-sunshine-crashes: code for the analysis of sunshine duration and road traffic injury crashes in Japan"
+authors:
+  - family-names: Matsushita
+    given-names: Daisuke
+    orcid: "https://orcid.org/0000-0002-6765-9366"
+    affiliation: "Osaka Metropolitan University"
+license: MIT
+repository-code: "https://github.com/m138/japan-sunshine-crashes"
+version: "1.0.0"
+date-released: "2026-12-03"
+keywords:
+  - road traffic crashes
+  - sunshine duration
+  - ambient temperature
+  - case-crossover
+  - traffic volume
+  - Japan

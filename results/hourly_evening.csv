@@ -1,0 +1,7 @@
+model,quantity,estimate,lo_robust,hi_robust
+Fixed effects for hour,06:00-15:59,1.1362145161289368,1.105698448556275,1.1675727937827605
+Fixed effects for hour,16:00-18:59,1.23056267377546,1.1758557180678508,1.2878148830858769
+Fixed effects for hour,Ratio of rate ratios,1.0830372753623725,1.0372126377662858,1.1308864712161901
+Fixed effects for station x day of week x hour,06:00-15:59,1.1241498019982779,,
+Fixed effects for station x day of week x hour,16:00-18:59,1.2269716169807003,,
+Fixed effects for station x day of week x hour,Ratio of rate ratios,1.0914662928371712,,
