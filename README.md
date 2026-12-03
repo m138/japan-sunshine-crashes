@@ -14,7 +14,7 @@ The repository holds the station-day and station-hour datasets and the code for 
 
 <p align="center"><img src="docs/images/map_prefecture.png" width="600" alt="Map of Japan with the weather stations as circles. Circle area shows the number of injury crashes, and color shows the increase in crashes per additional hour of sunshine in the prefecture of the station"></p>
 
-*Weather stations with one or more assigned injury crashes in May–September 2019–2025 (686 stations). Circle area: number of injury crashes. Color: how many more crashes occurred per additional hour of daily sunshine duration, estimated for the prefecture of the station with the model of the main analysis (46 prefectures, 0.9% to 3.0%; 1.7% for the whole country). Interactive map with crashes involving bicycles and motorcycles and the values of each station: https://m138.github.io/japan-sunshine-crashes/ . Nagano has no station at an elevation of 300 m or lower. The estimates by prefecture are not reported in the manuscript. The inset shows Okinawa Island. Map lines delineate study areas and do not necessarily depict accepted national boundaries. Made by `code/41_readme_map.py`.*
+*Weather stations with one or more assigned injury crashes in May–September 2019–2025 (686 stations). Circle area: number of injury crashes. Color: how many more crashes occurred per additional hour of daily sunshine duration, estimated for the prefecture of the station with the model of the main analysis (46 prefectures, 0.9% to 3.0%; 1.7% for the whole country). Interactive map with crashes involving bicycles and motorcycles, the mean daily sunshine duration of each station and the values of each station: https://m138.github.io/japan-sunshine-crashes/ . Nagano has no station at an elevation of 300 m or lower. The estimates by prefecture are not reported in the manuscript. The inset shows Okinawa Island. Map lines delineate study areas and do not necessarily depict accepted national boundaries. Made by `code/41_readme_map.py`.*
 
 ## Archived versions
 
@@ -198,7 +198,7 @@ Please cite the Zenodo records above. `CITATION.cff` holds the citation of the c
 
 ### Maps
 
-`results/prefecture_per_hour.csv` holds the rate ratio per 1 h of sunshine by prefecture of the weather station (all injury crashes, crashes involving bicycles, crashes involving motorcycles), with stations as clusters for the standard errors. The 14 forecast regions of Hokkaido are one group. The land background of the maps (`docs/land.geojson`) is made from the municipal boundaries of the 2020 Population Census (Statistics Bureau of Japan, e-Stat), generalized.
+`results/prefecture_per_hour.csv` holds the rate ratio per 1 h of sunshine by prefecture of the weather station (all injury crashes, crashes involving bicycles, crashes involving motorcycles), with stations as clusters for the standard errors. The 14 forecast regions of Hokkaido are one group. In the interactive map, the color of the circles can be switched to the mean daily sunshine duration at the station in May–September 2019–2025, and the side panel shows the percentage of days in each category of daily sunshine duration (for a station) and the rate ratios by category of the main model (for the whole country, `results/daily_categories.csv`). The land background of the maps (`docs/land.geojson`) is made from the municipal boundaries of the 2020 Population Census (Statistics Bureau of Japan, e-Stat), generalized.
 
 ## Contact
 

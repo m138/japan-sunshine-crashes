@@ -10,11 +10,12 @@
 :root{
   --bg:#f7f8fa; --panel:#ffffff; --fg:#14202e; --muted:#5b6675; --line:#d9dee5; --accent:#1f5fae; --sea:#eef2f6; --land:#dde1e6; --stroke:rgba(255,255,255,.65);
   --c0:#cde2fb; --c1:#9ec5f4; --c2:#6da7ec; --c3:#3987e5; --c4:#256abf; --c5:#104281; --na:#dfe2e6; --hl:#e8590c;
+  --s0:#fcefb4; --s1:#f7d667; --s2:#efb82f; --s3:#dc930f; --s4:#b56b07; --s5:#7a4503; --hl2:#0b4aa2;
   --sans:"Noto Sans JP","Hiragino Sans","Yu Gothic UI",system-ui,sans-serif;
   --num:"IBM Plex Mono",ui-monospace,monospace;
 }
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f141b;--panel:#161d27;--fg:#e6ebf1;--muted:#9aa6b4;--line:#2a3442;--accent:#7fb1ee;--sea:#121922;--land:#263140;--stroke:rgba(15,20,27,.7);--na:#2f3947;--hl:#ff8c42;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#0f141b;--panel:#161d27;--fg:#e6ebf1;--muted:#9aa6b4;--line:#2a3442;--accent:#7fb1ee;--sea:#121922;--land:#263140;--stroke:rgba(15,20,27,.7);--na:#2f3947;--hl:#ff8c42;color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f141b;--panel:#161d27;--fg:#e6ebf1;--muted:#9aa6b4;--line:#2a3442;--accent:#7fb1ee;--sea:#121922;--land:#263140;--stroke:rgba(15,20,27,.7);--na:#2f3947;--hl:#ff8c42;--hl2:#8ec2ff;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f141b;--panel:#161d27;--fg:#e6ebf1;--muted:#9aa6b4;--line:#2a3442;--accent:#7fb1ee;--sea:#121922;--land:#263140;--stroke:rgba(15,20,27,.7);--na:#2f3947;--hl:#ff8c42;--hl2:#8ec2ff;color-scheme:dark}
 html,body{height:100%}
 body{background:var(--bg);color:var(--fg);font-family:var(--sans);display:flex;flex-direction:column}
 header{padding-block:12px 8px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-wrap:wrap;gap:6px 20px;align-items:baseline;border-bottom:1px solid var(--line);background:var(--panel)}
@@ -55,6 +56,9 @@ table.nums{margin-top:12px;color:var(--muted);font-size:.8rem}
 table.nums td:last-child{color:var(--fg)}
 .bar{height:5px;background:var(--line);border-radius:3px;margin-top:3px;overflow:hidden}
 .bar span{display:block;height:100%;background:var(--accent)}
+.bar.sun span{background:var(--s3)}
+table.cat{font-size:.8rem}
+table.cat td{padding:3px 0}
 .note{color:var(--muted);font-size:.76rem;line-height:1.6;margin-top:14px}
 .note a{color:var(--accent)}
 @media (max-width:760px){
@@ -76,6 +80,7 @@ table.nums td:last-child{color:var(--fg)}
 </header>
 <div class="controls">
   <div class="chips" id="chips" role="group" aria-label="Type of crash"></div>
+  <div class="al"><span id="modelab">Color</span><div class="seg" id="mode" role="group" aria-labelledby="modelab"></div></div>
   <div class="search">
     <input id="search" list="names" placeholder="Find a station (Japanese name)" autocomplete="off" aria-label="Find a station">
     <datalist id="names"></datalist>
@@ -84,7 +89,7 @@ table.nums td:last-child{color:var(--fg)}
 </div>
 <main>
   <div id="mapwrap">
-    <canvas id="map" aria-label="Map of weather stations in Japan. Circle size shows the number of injury crashes, and color shows the increase in crashes per additional hour of sunshine in the prefecture of the station"></canvas>
+    <canvas id="map" aria-label="Map of weather stations in Japan. Circle size shows the number of injury crashes. Color shows either the increase in crashes per additional hour of sunshine in the prefecture of the station or the mean daily sunshine duration at the station"></canvas>
     <div id="status">Loading map data…</div>
     <div id="tip" hidden></div>
     <div id="legend"></div>
@@ -95,6 +100,7 @@ table.nums td:last-child{color:var(--fg)}
     <div id="nat"></div>
     <div class="note">
       Each circle is a weather station of the Japan Meteorological Agency (elevation of 300 m or lower). Each crash was assigned to the nearest station. The area of a circle shows the number of injury crashes in May–September 2019–2025. The color shows how many more crashes occurred per additional hour of daily sunshine duration, estimated for the prefecture of the station: a time-stratified case-crossover analysis (conditional Poisson regression with strata of station × year × week) adjusted for daily maximum temperature, precipitation, holidays and day of the week. Days with 0 h of sunshine have a separate indicator. Hokkaido is one group. Nagano has no station at 300 m or lower, and crashes there are assigned to stations in the neighboring prefectures. Estimates for prefectures with few crashes have wide confidence intervals. The estimates by prefecture are not reported in the manuscript.<br>
+      Mean daily sunshine duration and the percentage of days in each category of sunshine duration are those of May–September 2019–2025 at the station. At regional AMeDAS stations, the values for 2021–2025 are satellite-based estimates of the Japan Meteorological Agency. The rate ratios by category of sunshine duration are those of the main model of the manuscript for the whole country.<br>
       Source: D. Matsushita, “Longer sunshine duration is associated with more road traffic injury crashes in Japan” (submitted). Data and code: <a href="https://github.com/m138/japan-sunshine-crashes" target="_blank" rel="noopener">github.com/m138/japan-sunshine-crashes</a>. Crash records: National Police Agency of Japan. Weather: Japan Meteorological Agency. Land background: municipal boundaries of the 2020 Population Census (e-Stat), generalized. Map lines delineate study areas and do not necessarily depict accepted national boundaries.
     </div>
   </aside>
@@ -108,11 +114,15 @@ const OUT=[
  {k:'bicycle',i:1,lab:'Crashes involving bicycles',b:[1,1.5,2,2.5,3],max:8},
  {k:'motorcycle',i:2,lab:'Crashes involving motorcycles',b:[2,2.5,3,4,6],max:10}
 ];
+// Color of the circles. est: estimate of the prefecture. sun: mean daily sunshine duration at the station (class limits in hours).
+const MODES=[{k:'est',lab:'Crash increase per hour of sunshine'},{k:'sun',lab:'Mean sunshine duration'}], SUNB=[5,5.4,5.8,6.2,6.6];
+const CATS=['Less than 1 h','1 to 3 h','3 to 5 h','5 to 7 h','7 to 9 h','9 to 11 h','11 h or more'];
+let mode='est';
 let cur=OUT[0], DATA=null, land=null, sts=[], hover=null, sel=null, transform=d3.zoomIdentity;
 const wrap=document.getElementById('mapwrap'), cv=document.getElementById('map'), ctx=cv.getContext('2d');
 const tip=document.getElementById('tip'), info=document.getElementById('info');
 const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
-let COLS=[]; const readCols=()=>{COLS=[0,1,2,3,4,5].map(i=>css('--c'+i));};
+let COLS=[], SCOLS=[]; const readCols=()=>{COLS=[0,1,2,3,4,5].map(i=>css('--c'+i));SCOLS=[0,1,2,3,4,5].map(i=>css('--s'+i));};
 const pct=e=>e?100*(e[0]-1):null;
 const sgn=v=>(v<0?'−':'')+Math.abs(v).toFixed(1);
 const fmt=e=>e?sgn(pct(e))+'%':'–';
@@ -120,20 +130,22 @@ const ci=e=>e?sgn(100*(e[1]-1))+' to '+sgn(100*(e[2]-1))+'%':'';
 const int=v=>Math.round(v).toLocaleString('en-US');
 const binOf=(v,b)=>{let i=0;while(i<b.length&&v>=b[i])i++;return i;};
 const estOf=s=>DATA.prefectures[s.p].est[cur.k];
-const colOf=s=>COLS[binOf(pct(estOf(s)),cur.b)];
+const colOf=s=>mode==='sun'?SCOLS[binOf(s.sun,SUNB)]:COLS[binOf(pct(estOf(s)),cur.b)];
 const rad=s=>Math.max(2.2,Math.sqrt(s.c[0])*0.085)*Math.pow(transform.k,0.45);   // screen pixels
 let W=0,H=0,DPR=1,proj,landPath=null;
 
 const chips=document.getElementById('chips');
 const refresh=()=>{legend();draw();showInfo(sel||hover);};
+const modes=document.getElementById('mode');
+MODES.forEach(d=>{const b=document.createElement('button');b.type='button';b.id='mode-'+d.k;b.textContent=d.lab;b.setAttribute('aria-pressed',d.k===mode);b.onclick=()=>{mode=d.k;[...modes.children].forEach(c=>c.setAttribute('aria-pressed',c===b));refresh();};modes.appendChild(b);});
 OUT.forEach(d=>{const b=document.createElement('button');b.className='chip';b.type='button';b.id='out-'+d.k;b.textContent=d.lab;b.setAttribute('aria-pressed',d===cur);b.onclick=()=>{cur=d;[...chips.children].forEach(c=>c.setAttribute('aria-pressed',c===b));refresh();};chips.appendChild(b);});
 
 function legend(){
-  const b=cur.b, labs=['< '+b[0]+'%'];
-  for(let i=0;i<b.length-1;i++)labs.push(b[i]+' to '+b[i+1]+'%');
-  labs.push('≥ '+b[b.length-1]+'%');
-  document.getElementById('legend').innerHTML='<b>'+cur.lab+': more crashes per additional hour of sunshine, by prefecture of the station</b>'
-    +labs.map((l,i)=>'<div class="row"><i style="background:'+COLS[i]+'"></i>'+l+'</div>').join('')
+  const sun=mode==='sun', b=sun?SUNB:cur.b, u=sun?' h':'%', f=v=>sun?v.toFixed(1):v, cols=sun?SCOLS:COLS, labs=['< '+f(b[0])+u];
+  for(let i=0;i<b.length-1;i++)labs.push(f(b[i])+' to '+f(b[i+1])+u);
+  labs.push('≥ '+f(b[b.length-1])+u);
+  document.getElementById('legend').innerHTML='<b>'+(sun?'Mean daily sunshine duration at the station, May–September 2019–2025':cur.lab+': more crashes per additional hour of sunshine, by prefecture of the station')+'</b>'
+    +labs.map((l,i)=>'<div class="row"><i style="background:'+cols[i]+'"></i>'+l+'</div>').join('')
     +'<div class="row" style="margin-top:4px">Circle area: injury crashes</div>';
 }
 function resize(){
@@ -148,7 +160,7 @@ function draw(){
   ctx.save(); ctx.translate(t.x,t.y); ctx.scale(t.k,t.k); ctx.fillStyle=css('--land'); ctx.fill(landPath); ctx.restore();
   ctx.lineWidth=1; ctx.strokeStyle=css('--sea');
   for(const s of sts){ctx.beginPath();ctx.arc(t.applyX(s.x),t.applyY(s.y),rad(s),0,2*Math.PI);ctx.fillStyle=colOf(s);ctx.fill();ctx.stroke();}   // largest first
-  for(const s of [sel,hover]){if(!s)continue;ctx.beginPath();ctx.arc(t.applyX(s.x),t.applyY(s.y),rad(s)+1.5,0,2*Math.PI);ctx.strokeStyle=css('--hl');ctx.lineWidth=2;ctx.stroke();}
+  for(const s of [sel,hover]){if(!s)continue;ctx.beginPath();ctx.arc(t.applyX(s.x),t.applyY(s.y),rad(s)+1.5,0,2*Math.PI);ctx.strokeStyle=css(mode==='sun'?'--hl2':'--hl');ctx.lineWidth=2;ctx.stroke();}
 }
 function stationAt(x,y){
   let best=null,bd=Infinity;
@@ -160,17 +172,28 @@ function estRows(est){
   return OUT.map(d=>{const e=est[d.k];return '<tr class="'+(d===cur?'on':'')+'"><td>'+d.lab+(d===cur?'<div class="bar"><span style="width:'+barW(e)+'%"></span></div>':'')
     +'</td><td>'+fmt(e)+'<br><span style="color:var(--muted);font-weight:400">'+ci(e)+'</span></td></tr>';}).join('');
 }
+// Percentage of days in each category of daily sunshine duration (d: seven values)
+function dayRows(d){
+  return '<table class="cat">'+CATS.map((c,i)=>'<tr><td>'+c+'<div class="bar sun"><span style="width:'+Math.min(100,d[i]/40*100)+'%"></span></div></td><td>'+d[i].toFixed(1)+'%</td></tr>').join('')+'</table>';
+}
+// Rate ratios of the main model by category of daily sunshine duration (whole country, reference: less than 1 h)
+function rrRows(r){
+  return '<table class="cat"><tr><td>'+CATS[0]+'</td><td>1.00 (reference)</td></tr>'+r.map((e,i)=>'<tr><td>'+CATS[i+1]+'<div class="bar"><span style="width:'+Math.min(100,(e[0]-1)/0.5*100)+'%"></span></div></td><td>'+e[0].toFixed(2)+' ('+e[1].toFixed(2)+'–'+e[2].toFixed(2)+')</td></tr>').join('')+'</table>';
+}
 function showInfo(s){
   if(!DATA)return;
   const N=DATA.national, h=info.querySelector('h2'), sub=info.querySelector('.sub'), box=document.getElementById('nat');
   if(!s){h.textContent='Japan';sub.textContent='Hover over or tap a circle to see the values of a station.';
-    box.innerHTML='<div class="sub">More crashes per additional hour of sunshine (95% confidence interval)</div><table>'+estRows(N.est)+'</table><table class="nums">'
+    box.innerHTML='<div class="sub">More crashes per additional hour of sunshine (95% confidence interval)</div><table>'+estRows(N.est)+'</table>'
+      +'<div class="sub" style="margin-top:14px">'+cur.lab+' by daily sunshine duration: rate ratio compared with days with less than 1 h of sunshine (95% confidence interval)</div>'+rrRows(N.sun.rr[cur.k])
+      +'<div class="sub" style="margin-top:14px">Percentage of days by daily sunshine duration, all stations (mean '+N.sun.mean.toFixed(1)+' h per day)</div>'+dayRows(N.sun.days)+'<table class="nums">'
       +[['Weather stations',int(N.stations)],['Injury crashes',int(N.crashes.all)],['Involving bicycles',int(N.crashes.bicycle)],['Involving motorcycles',int(N.crashes.motorcycle)]].map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>').join('')+'</table>';return;}
   const P=DATA.prefectures[s.p];
   h.textContent=s.n; sub.textContent=s.p+' · station '+s.id+' · elevation '+s.el+' m';
   box.innerHTML='<table class="nums" style="margin-top:0">'
     +[['Injury crashes, May–September 2019–2025',int(s.c[0])],['Involving bicycles',int(s.c[1])],['Involving motorcycles',int(s.c[2])],['Mean daily sunshine duration',s.sun.toFixed(1)+' h']].map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>').join('')
-    +'</table><div class="sub" style="margin-top:14px">'+s.p+' ('+int(P.stations)+' stations, '+int(P.crashes)+' crashes): more crashes per additional hour of sunshine (95% confidence interval)</div><table>'+estRows(P.est)+'</table>';
+    +'</table><div class="sub" style="margin-top:14px">Percentage of days by daily sunshine duration at this station</div>'+dayRows(s.d)
+    +'<div class="sub" style="margin-top:14px">'+s.p+' ('+int(P.stations)+' stations, '+int(P.crashes)+' crashes): more crashes per additional hour of sunshine (95% confidence interval)</div><table>'+estRows(P.est)+'</table>';
 }
 function zoomTo(s){
   const k=12;
@@ -183,7 +206,7 @@ cv.addEventListener('pointermove',e=>{
   const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,s=stationAt(x,y);
   if(s!==hover){hover=s;draw();if(!sel)showInfo(s);}
   cv.style.cursor=s?'pointer':'';
-  if(s&&e.pointerType==='mouse'){tip.hidden=false;tip.textContent=s.n+' ('+s.p+'): '+int(s.c[cur.i])+' crashes, '+fmt(estOf(s))+' per hour of sunshine';
+  if(s&&e.pointerType==='mouse'){tip.hidden=false;tip.textContent=s.n+' ('+s.p+'): '+int(s.c[cur.i])+' crashes, '+(mode==='sun'?'mean sunshine '+s.sun.toFixed(1)+' h per day':fmt(estOf(s))+' per hour of sunshine');
     const tx=Math.min(x+14,W-tip.offsetWidth-6),ty=y+16>H-30?y-30:y+16;tip.style.left=tx+'px';tip.style.top=ty+'px';}
   else tip.hidden=true;
 });
