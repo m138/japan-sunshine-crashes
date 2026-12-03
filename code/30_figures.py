@@ -53,8 +53,8 @@ MAIN = wide(DC, 'Main model'); NOTEMP = wide(DC, 'Without adjustment for tempera
 YRR = 'Rate ratio of injury crashes\n(reference: <1 h of sunshine)'
 
 # ---------- Fig. 1 ----------
-f = plt.figure(figsize=(180 * MM, 150 * MM)); g = f.add_gridspec(2, 2, height_ratios=[1, 1.05], hspace=0.42, wspace=0.42, left=0.085, right=0.985, top=0.95, bottom=0.075)
-ax = f.add_subplot(g[0, 0]); panel(ax, 'a', x=-0.12); ref(ax)
+f = plt.figure(figsize=(180 * MM, 150 * MM)); g = f.add_gridspec(2, 2, height_ratios=[1, 1.05], hspace=0.42, wspace=0.42, left=0.085, right=0.985, top=0.935, bottom=0.075)
+ax = f.add_subplot(g[0, 0]); ref(ax); AX_A = ax
 for i, (row, c, fill, lb) in enumerate([(NOTEMP, GRAY, False, 'Not adjusted for temperature'), (MAIN, BLUE, True, 'Adjusted for daily maximum temperature\n(same day and previous day)')]):
     dx = -0.12 if i == 0 else 0.12
     ax.errorbar([0 + dx], [1], fmt='o', color=c, ms=4.5, mfc=c if fill else 'white', mec=c, mew=1.0, label=lb, zorder=3)
@@ -62,7 +62,7 @@ for i, (row, c, fill, lb) in enumerate([(NOTEMP, GRAY, False, 'Not adjusted for 
 r = MAIN; ax.annotate(f"{r['RR_11h+']:.2f}", (6.12, r['hi_11h+']), xytext=(0, 3), textcoords='offset points', ha='center', fontsize=6.5, color=INK)
 ax.set_xticks(range(7)); ax.set_xticklabels(XL); ax.set_ylim(0.97, 1.32); ax.set_yticks(np.arange(1.0, 1.26, 0.05)); ax.set_xlabel('Sunshine duration (h per day)'); ax.set_ylabel(YRR)
 ax.grid(axis='y', color=GRID, lw=LW); ax.set_axisbelow(True); ax.legend(loc='upper left', handletextpad=0.2, borderaxespad=0.2, **LEG)
-ax.set_title('By category of sunshine duration\n(May–September, all injury crashes)', loc='left', color=INK)
+head(f, ax, 'a', 'By category of sunshine duration\n(May–September, all injury crashes)', ax.get_position().x0 - 0.022)
 
 ax = f.add_subplot(g[:, 1])
 m = lambda o: wide(DC, 'Main model', o)
@@ -80,9 +80,9 @@ ref(ax, False); ax.set_yticks(ys); ax.set_yticklabels(labs); ax.tick_params(axis
 ax.grid(axis='x', color=GRID, lw=LW); ax.set_axisbelow(True); ax.spines['left'].set_visible(False)
 ax.set_xlabel('Rate ratio of injury crashes\n(≥11 h versus <1 h of sunshine)')
 ax.text(1.60, 0.62, 'RR (95% CI)', fontsize=8, color=INK, ha='left', va='bottom', clip_on=False)
-ax.set_position([0.655, 0.09, 0.19, 0.845]); head(f, ax, 'b', 'By party type and time of day\n(May–September)', 0.485)
+ax.set_position([0.655, 0.09, 0.19, AX_A.get_position().y1 - 0.09]); head(f, ax, 'b', 'By party type and time of day\n(May–September)', 0.485)   # same top as panel a
 
-ax = f.add_subplot(g[1, 0]); panel(ax, 'c', x=-0.12); ref(ax)
+ax = f.add_subplot(g[1, 0]); ref(ax)
 names = ['April', 'May', 'June', 'July', 'August', 'September']
 for i, n in enumerate(names):
     r = wide(DC, n); pt(ax, i, r['RR_11h+'], r['lo_11h+'], r['hi_11h+'], BLUE)
@@ -92,7 +92,7 @@ for i, n in enumerate(['April-May, daily maximum temperature below 25 deg C', 'J
 ax.axvline(6, color=GRID, lw=LW)
 ax.set_xticks(list(range(6)) + [7, 8.7]); ax.set_xticklabels(['Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Apr–May\n<25 °C', 'Jul–Aug\n≥30 °C']); ax.set_ylim(0.97, 1.42); ax.set_xlim(-0.6, 9.5)
 ax.set_ylabel('Rate ratio of injury crashes\n(≥11 h versus <1 h of sunshine)'); ax.grid(axis='y', color=GRID, lw=LW); ax.set_axisbelow(True)
-ax.set_title('By month, and on days limited by\ndaily maximum temperature', loc='left', color=INK)
+head(f, ax, 'c', 'By month, and on days limited by\ndaily maximum temperature', ax.get_position().x0 - 0.022)
 save(f, 'Fig1')
 
 # ---------- Fig. 2 ----------
