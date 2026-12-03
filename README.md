@@ -12,7 +12,9 @@ The repository holds the station-day and station-hour datasets and the code for 
 - Within days at 40 stations in July–August, hours with 60 min of sunshine had 14.4% more crashes than hours with <30 min after adjustment for observed hourly traffic volume, temperature, precipitation and station-specific hourly patterns by weekday (1.144, 1.114–1.174).
 - For daily maximum temperature (35.0 versus 27.4 °C on the crash day and the preceding day), the rate ratio fell from 1.099 to 0.998 after adjustment for sunshine duration.
 
-![Rate ratios of injury crashes by daily sunshine duration](docs/images/Fig1.png)
+<p align="center"><img src="docs/images/map_prefecture.png" width="600" alt="Map of Japan with the weather stations as circles. Circle area shows the number of injury crashes, and color shows the increase in crashes per additional hour of sunshine in the prefecture of the station"></p>
+
+*Weather stations with one or more assigned injury crashes in May–September 2019–2025 (686 stations). Circle area: number of injury crashes. Color: how many more crashes occurred per additional hour of daily sunshine duration, estimated for the prefecture of the station with the model of the main analysis (46 prefectures, 0.9% to 3.0%; 1.7% for the whole country). Interactive map with crashes involving bicycles and motorcycles and the values of each station: https://m138.github.io/japan-sunshine-crashes/ . Nagano has no station at an elevation of 300 m or lower. The estimates by prefecture are not reported in the manuscript. The inset shows Okinawa Island. Map lines delineate study areas and do not necessarily depict accepted national boundaries. Made by `code/41_readme_map.py`.*
 
 ## Archived versions
 
@@ -34,6 +36,9 @@ The repository holds the station-day and station-hour datasets and the code for 
 | `code/20_hourly_analysis.py` | Hourly analysis within the same station and day (Results, third section; Fig. 3) |
 | `code/21_hourly_bootstrap.py` | Cluster bootstrap for the hourly models |
 | `code/30_figures.py` | Figures 1–4 and Supplementary Fig. 1 |
+| `code/40_prefecture_analysis.py` | Rate ratio per 1 h of sunshine by prefecture of the weather station, and the data of the maps (not reported in the manuscript) |
+| `code/41_readme_map.py` | Map of this README |
+| `docs/` | Interactive map (`index.html`, `map_data.json`, `land.geojson`) and the map of this README |
 | `code/common.py`, `code/hourly_common.py` | Conditional Poisson regression, spline basis, covariates and model functions |
 | `code/build/` | Retrieval of the source data and construction of the two datasets (steps 00–07) |
 | `results/` | Output of the analysis scripts (CSV) |
@@ -190,6 +195,10 @@ In the analysis by month, the knots of the spline of daily maximum temperature a
 The code is released under the MIT License (see `LICENSE`). The datasets in `data/` and the files in `results/` and `figures/` are released under the Creative Commons Attribution 4.0 International License (CC BY 4.0). When you use the traffic volume variables, please also name JARTIC as the original source, as in the sentences above.
 
 Please cite the Zenodo records above. `CITATION.cff` holds the citation of the code.
+
+### Maps
+
+`results/prefecture_per_hour.csv` holds the rate ratio per 1 h of sunshine by prefecture of the weather station (all injury crashes, crashes involving bicycles, crashes involving motorcycles), with stations as clusters for the standard errors. The 14 forecast regions of Hokkaido are one group. The land background of the maps (`docs/land.geojson`) is made from the municipal boundaries of the 2020 Population Census (Statistics Bureau of Japan, e-Stat), generalized.
 
 ## Contact
 

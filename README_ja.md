@@ -2,6 +2,10 @@
 
 論文「Longer sunshine duration is associated with more road traffic injury crashes in Japan」（松下大輔、大阪公立大学）のデータとコードです。英語の説明は [README.md](README.md) にあります。
 
+<p align="center"><img src="docs/images/map_prefecture.png" width="600" alt="気象観測地点を円で示した日本地図"></p>
+
+*5〜9月（2019〜2025年）に人身事故が1件以上割り当てられた686の気象観測地点。円の面積は人身事故の件数、色は日照時間が1時間長い日に事故が何%多いか（地点のある都道府県ごとに主解析と同じモデルで推定、46都道府県で0.9〜3.0%、全国1.7%）。自転車・二輪車の事故と地点ごとの値はインタラクティブ地図で見られます：https://m138.github.io/japan-sunshine-crashes/ 。長野県には標高300 m以下の地点がありません。都道府県別の推定値は論文には載せていません。*
+
 ## 内容
 
 | 場所 | 内容 |

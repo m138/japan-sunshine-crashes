@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font-size:14px}[hidden]{display:none!important}</style>
+<title>Japan Sunshine and Crashes Map</title>
+<style>
+/* Layout: full-height map with a header bar, outcome chips and a side panel that drops below the map on phones */
+:root{
+  --bg:#f7f8fa; --panel:#ffffff; --fg:#14202e; --muted:#5b6675; --line:#d9dee5; --accent:#1f5fae; --sea:#eef2f6; --land:#dde1e6; --stroke:rgba(255,255,255,.65);
+  --c0:#cde2fb; --c1:#9ec5f4; --c2:#6da7ec; --c3:#3987e5; --c4:#256abf; --c5:#104281; --na:#dfe2e6; --hl:#e8590c;
+  --sans:"Noto Sans JP","Hiragino Sans","Yu Gothic UI",system-ui,sans-serif;
+  --num:"IBM Plex Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f141b;--panel:#161d27;--fg:#e6ebf1;--muted:#9aa6b4;--line:#2a3442;--accent:#7fb1ee;--sea:#121922;--land:#263140;--stroke:rgba(15,20,27,.7);--na:#2f3947;--hl:#ff8c42;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f141b;--panel:#161d27;--fg:#e6ebf1;--muted:#9aa6b4;--line:#2a3442;--accent:#7fb1ee;--sea:#121922;--land:#263140;--stroke:rgba(15,20,27,.7);--na:#2f3947;--hl:#ff8c42;color-scheme:dark}
+html,body{height:100%}
+body{background:var(--bg);color:var(--fg);font-family:var(--sans);display:flex;flex-direction:column}
+header{padding-block:12px 8px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-wrap:wrap;gap:6px 20px;align-items:baseline;border-bottom:1px solid var(--line);background:var(--panel)}
+h1{font-size:1.15rem;margin:0;font-weight:700;text-wrap:balance}
+header p{margin:0;color:var(--muted);font-size:.82rem}
+.controls{padding-block:10px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;background:var(--panel);border-bottom:1px solid var(--line)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:inherit;font-size:.82rem;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--fg);cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--panel)}
+.chip:focus-visible,.seg button:focus-visible,#search:focus-visible,#reset:focus-visible{outline:2px solid var(--hl);outline-offset:2px}
+.al{display:flex;align-items:center;gap:8px;font-size:.82rem;color:var(--muted)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{font:inherit;font-size:.82rem;padding:5px 10px;border:0;background:var(--bg);color:var(--fg);cursor:pointer}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed="true"]{background:var(--fg);color:var(--panel)}
+.search{margin-left:auto;display:flex;gap:6px}
+.glink{margin-left:auto;font-size:.82rem;color:var(--accent)}
+#search{font:inherit;font-size:.85rem;padding:5px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg);width:15em;max-width:52vw}
+#reset{font:inherit;font-size:.82rem;padding:5px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg);cursor:pointer}
+main{flex:1;display:grid;grid-template-columns:1fr 320px;min-height:0}
+#mapwrap{position:relative;min-height:0;background:var(--sea);overflow:hidden}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:default}
+canvas.dragging{cursor:grabbing}
+#tip{position:absolute;pointer-events:none;background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:5px 8px;font-size:.8rem;box-shadow:0 2px 8px rgba(0,0,0,.15);white-space:nowrap}
+#legend{position:absolute;left:12px;bottom:12px;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:8px 10px;font-size:.78rem}
+#legend b{display:block;font-weight:600;margin-bottom:5px;max-width:15em}
+#legend .row{display:flex;align-items:center;gap:7px;line-height:1.55;font-family:var(--num);font-size:.74rem}
+#legend i{width:22px;height:11px;display:inline-block;border-radius:2px}
+#status{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-size:.9rem}
+aside{border-left:1px solid var(--line);background:var(--panel);padding:14px 16px;overflow:auto;font-size:.85rem;min-width:0}
+aside h2{font-size:1rem;margin:0 0 2px}
+aside .sub{color:var(--muted);font-size:.78rem;margin-bottom:10px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+td{padding:4px 0;border-bottom:1px solid var(--line);vertical-align:top}
+td:last-child{text-align:right;font-family:var(--num);white-space:nowrap;padding-left:8px}
+tr.on td{color:var(--accent);font-weight:600}
+table.nums{margin-top:12px;color:var(--muted);font-size:.8rem}
+table.nums td:last-child{color:var(--fg)}
+.bar{height:5px;background:var(--line);border-radius:3px;margin-top:3px;overflow:hidden}
+.bar span{display:block;height:100%;background:var(--accent)}
+.note{color:var(--muted);font-size:.76rem;line-height:1.6;margin-top:14px}
+.note a{color:var(--accent)}
+@media (max-width:760px){
+  main{grid-template-columns:1fr;grid-template-rows:minmax(360px,62vh) auto}
+  aside{border-left:0;border-top:1px solid var(--line);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+  .search{margin-left:0;width:100%}
+  #search{flex:1;max-width:none}
+  body{height:auto}
+  #legend{left:0;right:0;bottom:0;border-radius:0;border-width:1px 0 0;display:flex;flex-wrap:wrap;gap:0 12px;padding:6px 12px}
+  #legend b{flex-basis:100%;max-width:none;margin-bottom:2px}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Sunshine duration and road traffic injury crashes in Japan, by weather station</h1>
+  <p>793,011 police-recorded injury crashes in May–September 2019–2025 linked to 686 weather stations</p>
+</header>
+<div class="controls">
+  <div class="chips" id="chips" role="group" aria-label="Type of crash"></div>
+  <div class="search">
+    <input id="search" list="names" placeholder="Find a station (Japanese name)" autocomplete="off" aria-label="Find a station">
+    <datalist id="names"></datalist>
+    <button id="reset" type="button">Whole country</button>
+  </div>
+</div>
+<main>
+  <div id="mapwrap">
+    <canvas id="map" aria-label="Map of weather stations in Japan. Circle size shows the number of injury crashes, and color shows the increase in crashes per additional hour of sunshine in the prefecture of the station"></canvas>
+    <div id="status">Loading map data…</div>
+    <div id="tip" hidden></div>
+    <div id="legend"></div>
+  </div>
+  <aside id="info">
+    <h2>Select a station</h2>
+    <div class="sub">Hover over or tap a circle to see the values.</div>
+    <div id="nat"></div>
+    <div class="note">
+      Each circle is a weather station of the Japan Meteorological Agency (elevation of 300 m or lower). Each crash was assigned to the nearest station. The area of a circle shows the number of injury crashes in May–September 2019–2025. The color shows how many more crashes occurred per additional hour of daily sunshine duration, estimated for the prefecture of the station: a time-stratified case-crossover analysis (conditional Poisson regression with strata of station × year × week) adjusted for daily maximum temperature, precipitation, holidays and day of the week. Days with 0 h of sunshine have a separate indicator. Hokkaido is one group. Nagano has no station at 300 m or lower, and crashes there are assigned to stations in the neighboring prefectures. Estimates for prefectures with few crashes have wide confidence intervals. The estimates by prefecture are not reported in the manuscript.<br>
+      Source: D. Matsushita, “Longer sunshine duration is associated with more road traffic injury crashes in Japan” (submitted). Data and code: <a href="https://github.com/m138/japan-sunshine-crashes" target="_blank" rel="noopener">github.com/m138/japan-sunshine-crashes</a>. Crash records: National Police Agency of Japan. Weather: Japan Meteorological Agency. Land background: municipal boundaries of the 2020 Population Census (e-Stat), generalized. Map lines delineate study areas and do not necessarily depict accepted national boundaries.
+    </div>
+  </aside>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script>
+// Outcomes. i: index in the crash counts of a station. b: class limits (percent more crashes per 1 h of sunshine). max: full length of the bar.
+const OUT=[
+ {k:'all',i:0,lab:'All injury crashes',b:[1.25,1.5,1.75,2,2.5],max:4},
+ {k:'bicycle',i:1,lab:'Crashes involving bicycles',b:[1,1.5,2,2.5,3],max:8},
+ {k:'motorcycle',i:2,lab:'Crashes involving motorcycles',b:[2,2.5,3,4,6],max:10}
+];
+let cur=OUT[0], DATA=null, land=null, sts=[], hover=null, sel=null, transform=d3.zoomIdentity;
+const wrap=document.getElementById('mapwrap'), cv=document.getElementById('map'), ctx=cv.getContext('2d');
+const tip=document.getElementById('tip'), info=document.getElementById('info');
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+let COLS=[]; const readCols=()=>{COLS=[0,1,2,3,4,5].map(i=>css('--c'+i));};
+const pct=e=>e?100*(e[0]-1):null;
+const sgn=v=>(v<0?'−':'')+Math.abs(v).toFixed(1);
+const fmt=e=>e?sgn(pct(e))+'%':'–';
+const ci=e=>e?sgn(100*(e[1]-1))+' to '+sgn(100*(e[2]-1))+'%':'';
+const int=v=>Math.round(v).toLocaleString('en-US');
+const binOf=(v,b)=>{let i=0;while(i<b.length&&v>=b[i])i++;return i;};
+const estOf=s=>DATA.prefectures[s.p].est[cur.k];
+const colOf=s=>COLS[binOf(pct(estOf(s)),cur.b)];
+const rad=s=>Math.max(2.2,Math.sqrt(s.c[0])*0.085)*Math.pow(transform.k,0.45);   // screen pixels
+let W=0,H=0,DPR=1,proj,landPath=null;
+
+const chips=document.getElementById('chips');
+const refresh=()=>{legend();draw();showInfo(sel||hover);};
+OUT.forEach(d=>{const b=document.createElement('button');b.className='chip';b.type='button';b.id='out-'+d.k;b.textContent=d.lab;b.setAttribute('aria-pressed',d===cur);b.onclick=()=>{cur=d;[...chips.children].forEach(c=>c.setAttribute('aria-pressed',c===b));refresh();};chips.appendChild(b);});
+
+function legend(){
+  const b=cur.b, labs=['< '+b[0]+'%'];
+  for(let i=0;i<b.length-1;i++)labs.push(b[i]+' to '+b[i+1]+'%');
+  labs.push('≥ '+b[b.length-1]+'%');
+  document.getElementById('legend').innerHTML='<b>'+cur.lab+': more crashes per additional hour of sunshine, by prefecture of the station</b>'
+    +labs.map((l,i)=>'<div class="row"><i style="background:'+COLS[i]+'"></i>'+l+'</div>').join('')
+    +'<div class="row" style="margin-top:4px">Circle area: injury crashes</div>';
+}
+function resize(){
+  const r=wrap.getBoundingClientRect(); W=r.width; H=r.height; DPR=window.devicePixelRatio||1;
+  cv.width=W*DPR; cv.height=H*DPR;
+  if(land){proj=d3.geoMercator().fitExtent([[24,24],[W-24,H-(W<=760?96:24)]],{type:'MultiPoint',coordinates:sts.map(s=>[s.lon,s.lat])});landPath=new Path2D(d3.geoPath(proj)(land));sts.forEach(s=>{[s.x,s.y]=proj([s.lon,s.lat]);});draw();}
+}
+function draw(){
+  if(!proj)return;
+  const t=transform;
+  ctx.setTransform(DPR,0,0,DPR,0,0); ctx.clearRect(0,0,W,H);
+  ctx.save(); ctx.translate(t.x,t.y); ctx.scale(t.k,t.k); ctx.fillStyle=css('--land'); ctx.fill(landPath); ctx.restore();
+  ctx.lineWidth=1; ctx.strokeStyle=css('--sea');
+  for(const s of sts){ctx.beginPath();ctx.arc(t.applyX(s.x),t.applyY(s.y),rad(s),0,2*Math.PI);ctx.fillStyle=colOf(s);ctx.fill();ctx.stroke();}   // largest first
+  for(const s of [sel,hover]){if(!s)continue;ctx.beginPath();ctx.arc(t.applyX(s.x),t.applyY(s.y),rad(s)+1.5,0,2*Math.PI);ctx.strokeStyle=css('--hl');ctx.lineWidth=2;ctx.stroke();}
+}
+function stationAt(x,y){
+  let best=null,bd=Infinity;
+  for(const s of sts){const dx=transform.applyX(s.x)-x,dy=transform.applyY(s.y)-y,d=Math.hypot(dx,dy),r=Math.max(rad(s),7);if(d<=r&&d-rad(s)<bd){bd=d-rad(s);best=s;}}
+  return best;
+}
+const barW=e=>e?Math.max(0,Math.min(100,pct(e)/cur.max*100)):0;
+function estRows(est){
+  return OUT.map(d=>{const e=est[d.k];return '<tr class="'+(d===cur?'on':'')+'"><td>'+d.lab+(d===cur?'<div class="bar"><span style="width:'+barW(e)+'%"></span></div>':'')
+    +'</td><td>'+fmt(e)+'<br><span style="color:var(--muted);font-weight:400">'+ci(e)+'</span></td></tr>';}).join('');
+}
+function showInfo(s){
+  if(!DATA)return;
+  const N=DATA.national, h=info.querySelector('h2'), sub=info.querySelector('.sub'), box=document.getElementById('nat');
+  if(!s){h.textContent='Japan';sub.textContent='Hover over or tap a circle to see the values of a station.';
+    box.innerHTML='<div class="sub">More crashes per additional hour of sunshine (95% confidence interval)</div><table>'+estRows(N.est)+'</table><table class="nums">'
+      +[['Weather stations',int(N.stations)],['Injury crashes',int(N.crashes.all)],['Involving bicycles',int(N.crashes.bicycle)],['Involving motorcycles',int(N.crashes.motorcycle)]].map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>').join('')+'</table>';return;}
+  const P=DATA.prefectures[s.p];
+  h.textContent=s.n; sub.textContent=s.p+' · station '+s.id+' · elevation '+s.el+' m';
+  box.innerHTML='<table class="nums" style="margin-top:0">'
+    +[['Injury crashes, May–September 2019–2025',int(s.c[0])],['Involving bicycles',int(s.c[1])],['Involving motorcycles',int(s.c[2])],['Mean daily sunshine duration',s.sun.toFixed(1)+' h']].map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>').join('')
+    +'</table><div class="sub" style="margin-top:14px">'+s.p+' ('+int(P.stations)+' stations, '+int(P.crashes)+' crashes): more crashes per additional hour of sunshine (95% confidence interval)</div><table>'+estRows(P.est)+'</table>';
+}
+function zoomTo(s){
+  const k=12;
+  d3.select(cv).transition().duration(window.matchMedia('(prefers-reduced-motion: reduce)').matches?0:700)
+    .call(zoom.transform,d3.zoomIdentity.translate(W/2,H/2).scale(k).translate(-s.x,-s.y));
+}
+const zoom=d3.zoom().scaleExtent([1,60]).on('start',e=>{if(e.sourceEvent&&e.sourceEvent.type!=='wheel')cv.classList.add('dragging');}).on('zoom',e=>{transform=e.transform;draw();}).on('end',()=>cv.classList.remove('dragging'));
+d3.select(cv).call(zoom);
+cv.addEventListener('pointermove',e=>{
+  const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,s=stationAt(x,y);
+  if(s!==hover){hover=s;draw();if(!sel)showInfo(s);}
+  cv.style.cursor=s?'pointer':'';
+  if(s&&e.pointerType==='mouse'){tip.hidden=false;tip.textContent=s.n+' ('+s.p+'): '+int(s.c[cur.i])+' crashes, '+fmt(estOf(s))+' per hour of sunshine';
+    const tx=Math.min(x+14,W-tip.offsetWidth-6),ty=y+16>H-30?y-30:y+16;tip.style.left=tx+'px';tip.style.top=ty+'px';}
+  else tip.hidden=true;
+});
+cv.addEventListener('pointerleave',()=>{hover=null;tip.hidden=true;draw();if(!sel)showInfo(null);});
+cv.addEventListener('click',e=>{const r=cv.getBoundingClientRect();sel=stationAt(e.clientX-r.left,e.clientY-r.top);showInfo(sel);draw();});
+document.getElementById('reset').onclick=()=>{sel=null;showInfo(null);d3.select(cv).transition().duration(500).call(zoom.transform,d3.zoomIdentity);};
+const search=document.getElementById('search');
+search.addEventListener('change',()=>{const q=search.value.trim();const s=sts.find(s=>s.n===q)||sts.find(s=>q&&s.n.includes(q));if(s){sel=s;showInfo(s);zoomTo(s);}});
+window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{readCols();legend();draw();});
+new MutationObserver(()=>{readCols();legend();draw();}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+new ResizeObserver(resize).observe(wrap);
+
+readCols(); legend();
+const get=u=>fetch(u).then(r=>{if(!r.ok)throw new Error(r.status);return r.json();});
+Promise.all([get('map_data.json'),get('land.geojson')]).then(([d,gj])=>{
+  DATA=d; land=gj; sts=d.stations; document.getElementById('status').hidden=true;      // stations are sorted by the number of crashes, largest first
+  document.getElementById('names').innerHTML=sts.map(s=>'<option value="'+s.n+'">').join('');
+  resize(); legend(); showInfo(null);
+}).catch(e=>{document.getElementById('status').textContent='Could not load the map data ('+e.message+'). Please reload the page.';});
+</script>
+</body>
+</html>
