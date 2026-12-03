@@ -74,12 +74,12 @@ for it in rows:
     if it is None: y += 0.6; continue
     lb, r = it; night = lb.startswith('Nighttime'); c = GRAY if night else BLUE
     pt(ax, -y, r['RR_11h+'], r['lo_11h+'], r['hi_11h+'], c, horizontal=True, filled=not night)
-    ax.text(1.60, -y, fmt(r['RR_11h+'], r['lo_11h+'], r['hi_11h+']), va='center', ha='left', fontsize=6.5, color=INK, clip_on=False)
+    ax.text(1.60, -y, fmt(r['RR_11h+'], r['lo_11h+'], r['hi_11h+']), va='center', ha='left', fontsize=8, color=INK, clip_on=False)
     ys.append(-y); labs.append(lb); y += 1
 ref(ax, False); ax.set_yticks(ys); ax.set_yticklabels(labs); ax.tick_params(axis='y', length=0); ax.set_xlim(0.95, 1.58); ax.set_ylim(-y + 0.4, 0.7)
 ax.grid(axis='x', color=GRID, lw=LW); ax.set_axisbelow(True); ax.spines['left'].set_visible(False)
 ax.set_xlabel('Rate ratio of injury crashes\n(≥11 h versus <1 h of sunshine)')
-ax.text(1.60, 0.62, 'RR (95% CI)', fontsize=6.5, color=INK2, ha='left', va='bottom', clip_on=False)
+ax.text(1.60, 0.62, 'RR (95% CI)', fontsize=8, color=INK2, ha='left', va='bottom', clip_on=False)
 ax.set_position([0.655, 0.09, 0.19, 0.845]); head(f, ax, 'b', 'By party type and time of day\n(May–September)', 0.485)
 
 ax = f.add_subplot(g[1, 0]); panel(ax, 'c', x=-0.12); ref(ax)
