@@ -202,4 +202,4 @@ Please cite the Zenodo records above. `CITATION.cff` holds the citation of the c
 
 ## Contact
 
-Daisuke Matsushita, Osaka Metropolitan University (matsushita@omu.ac.jp)
+Daisuke Matsushita, Osaka Metropolitan University (ORCID [0000-0002-6765-9366](https://orcid.org/0000-0002-6765-9366)). For questions and reports of errors, please open an issue: https://github.com/m138/japan-sunshine-crashes/issues
