@@ -62,6 +62,9 @@ B = A.merge(M0[['station_id', 'date', 'sunshine']], on=['station_id', 'date']); 
 d = B.distance_km.values
 D = [('crashes', len(B))] + [(f'distance_km_p{q}', np.percentile(d, q)) for q in (25, 50, 75, 90, 95, 99)] + [('distance_km_max', d.max())]
 D += [(f'share_within_{k}_km', (d <= k).mean()) for k in LIMITS[::-1]]
+# Nagano Prefecture (code 48 of the police records) has no station at 300 m or lower: its crashes are assigned to stations of neighboring prefectures
+ng = (B.pref == '48').values; assert not st.set_index('station_id').loc[B.station_id[ng].unique(), 'prec'].eq('48').any()
+D += [('crashes_nagano', ng.sum()), ('share_nagano', ng.mean()), ('distance_km_p50_nagano', np.median(d[ng])), ('crashes_beyond_20_km', (d > 20).sum()), ('crashes_beyond_20_km_nagano', (d[ng] > 20).sum())]
 pd.DataFrame(D, columns=['statistic', 'value']).to_csv(os.path.join(RESULTS, 'distance_distribution.csv'), index=False)
 print('\n'.join(f'{k:22s} {v:.4f}' for k, v in D), flush=True)
 

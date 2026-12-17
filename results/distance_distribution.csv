@@ -11,3 +11,8 @@ share_within_5_km,0.3706632064372373
 share_within_10_km,0.7807836209081589
 share_within_15_km,0.95450252266362
 share_within_20_km,0.9749574722166527
+crashes_nagano,14040.0
+share_nagano,0.017704672444644527
+distance_km_p50_nagano,55.27896530995196
+crashes_beyond_20_km,19859.0
+crashes_beyond_20_km_nagano,14030.0

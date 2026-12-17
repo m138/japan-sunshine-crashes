@@ -45,7 +45,7 @@ Additions after v1.0.0 (December 2026): Table 1 (`13`), the lag structure of tem
 | `code/23_hourly_no_precipitation.py` | Hourly analysis restricted to hours and days without precipitation (Supplementary Table 5) |
 | `code/24_hourly_sunshine_categories.py` | Hourly analysis: rate ratios of both categories of sunshine duration in the hour and their contrast (Supplementary Table 4) |
 | `code/25_hourly_temperature_sunshine.py` | Hourly analysis: mutual adjustment of temperature and sunshine duration in the hour, with the rate ratios per 1 °C below and above 30 °C, and the within-day range of hourly temperature (Supplementary Table 6) |
-| `code/26_hourly_temperature_spline.py` | Hourly analysis: hourly temperature as a restricted cubic spline, with and without sunshine duration, for all eligible station-hours and for hours without precipitation in the hour and in the two preceding hours (Supplementary Table 7) |
+| `code/26_hourly_temperature_spline.py` | Hourly analysis: hourly temperature as a restricted cubic spline, with and without sunshine duration, for all eligible station-hours, for all hours from 08:00 and for hours from 08:00 without precipitation in the hour and in the two preceding hours (Supplementary Table 7) |
 | `code/30_figures.py` | Figures 1–4 and Supplementary Fig. 1 |
 | `code/40_prefecture_analysis.py` | Rate ratio per 1 h of sunshine by prefecture of the weather station (Supplementary Table 1c), and the data of the maps. Not run by `run_all.sh` |
 | `code/41_readme_map.py` | Maps of this README |
@@ -101,6 +101,7 @@ python3 <script> summarize
 | 25 | – | Main model, the model without the indicators of sunshine duration and the model without the temperature terms, fitted to the same bootstrap samples | 501–504 (125 each) | 500 |
 | 26 | `main` | Hourly temperature as a restricted cubic spline, with and without the indicators of sunshine duration, fitted to the same bootstrap samples | 601–604 (125 each) | 500 |
 | 26 | `B` | The same two models in hours from 08:00 with 0 mm of precipitation in the hour and in the two preceding hours | 611–614 (125 each) | 500 |
+| 26 | `H08` | The same two models in all eligible station-hours from 08:00 | 621–624 (125 each) | 500 |
 
 One replicate of the main model takes about 4 s on one core when the process is limited to one thread (`OMP_NUM_THREADS=1`), which is recommended when several runs share the cores; a replicate with the free coefficient takes about 20 s, a replicate of script 25 about 10 s and a replicate of script 26 about 8–13 s. `21_hourly_bootstrap.py summarize` reads the files in the order of the seeds and also reports the interval from the first 1,000 replicates. The files written by `21_hourly_bootstrap.py` hold only the coefficient of the full hour of sunshine, so the interval for 0.5 to <1.0 h of sunshine comes from the separate replicates of `24_hourly_sunshine_categories.py`.
 

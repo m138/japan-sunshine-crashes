@@ -12,7 +12,9 @@ hourly temperature) are written to results/hourly_temperature_spline_curve.csv.
 The two models are fitted to
   main  all eligible station-hours,
   B     hours from 08:00 with 0 mm of precipitation in the hour and in the two preceding hours (sample B of 23_hourly_no_precipitation.py;
-        the precipitation indicators are constant and are dropped), to see whether the association with low temperatures depends on recent precipitation.
+        the precipitation indicators are constant and are dropped), to see whether the association with low temperatures depends on recent precipitation,
+  H08   all eligible station-hours from 08:00 (the hours of sample B without the restriction on precipitation), to separate the exclusion of
+        the hours before 08:00 from the exclusion of the hours with recent precipitation.
 
   python3 26_hourly_temperature_spline.py                              point estimates -> results/hourly_temperature_spline.csv, results/hourly_temperature_spline_curve.csv
   python3 26_hourly_temperature_spline.py run <sample> <seed> <reps>   cluster bootstrap (both models are fitted to each bootstrap sample; the knots stay fixed)
@@ -26,18 +28,18 @@ from common import RESULTS, DATA, KNOT_PCT, cpois, rcs
 from hourly_common import load_station_hour, design, station_dow_hour, resample
 BOOT = os.path.join(RESULTS, 'bootstrap'); OUT = os.path.join(RESULTS, 'hourly_temperature_spline.csv'); OUT_CURVE = os.path.join(RESULTS, 'hourly_temperature_spline_curve.csv')
 MODELS = {'temperature_only': False, 'both': True}        # model -> with the indicators of sunshine duration
-LABEL = {'main': 'All eligible station-hours', 'B': 'B: 0 mm in the hour and in the two preceding hours (08:00-18:59)'}
+LABEL = {'main': 'All eligible station-hours', 'B': 'B: 0 mm in the hour and in the two preceding hours (08:00-18:59)', 'H08': 'All eligible station-hours from 08:00 (08:00-18:59)'}
 OUTCOME = 'all'; REFERENCE = 30.0
 NS = len(KNOT_PCT) - 1; SP = [f's{j}' for j in range(NS)]  # spline terms: linear term and len(knots) - 2 nonlinear terms
 
 
 def samples():
-    """Station-hours of the hourly analysis with the indicators of the two samples."""
+    """Station-hours of the hourly analysis with the indicators of the three samples."""
     Q = load_station_hour()
     W = pd.read_csv(os.path.join(DATA, 'station_hour.csv.gz'), dtype={'station_id': str}, parse_dates=['date'], usecols=['station_id', 'date', 'hour', 'precip'])
     for k in (1, 2):                                                       # precipitation k hours earlier (all station-hours with weather data, also those without traffic volume)
         L = W.assign(hour=W.hour + k).rename(columns={'precip': f'precip_lag{k}'}); Q = Q.merge(L, on=['station_id', 'date', 'hour'], how='left')
-    Q['main'] = True; Q['B'] = (Q.hour >= 8) & (Q.precip == 0) & (Q.precip_lag1 == 0) & (Q.precip_lag2 == 0)
+    Q['main'] = True; Q['B'] = (Q.hour >= 8) & (Q.precip == 0) & (Q.precip_lag1 == 0) & (Q.precip_lag2 == 0); Q['H08'] = Q.hour >= 8
     return Q
 
 
