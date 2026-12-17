@@ -1,0 +1,6 @@
+model,quantity,station_hours,fixed_effects,iterations,estimate,lo_robust,hi_robust,replicates,lo_bootstrap,hi_bootstrap
+volume_ratio,"Traffic volume ratio, full sunshine versus <30 min",223079,3640,28,0.9985426830844882,0.9971969053268326,0.999890277050922,500.0,0.9971586687147261,1.0001538939437424
+free_coefficient,"RR of full sunshine, all injury crashes",222774,3635,85,1.1464636870857448,1.1219224768367169,1.1715417178485972,500.0,1.1194464576771725,1.1754104986879526
+free_coefficient,Coefficient of log traffic volume per detector,222774,3635,85,1.8825728194458036,1.863137612391577,1.9020080265000296,500.0,1.702125412330747,2.0558561048686403
+free_coefficient_day_type,"RR of full sunshine, holidays and Obon as a separate day type",222576,4150,227,1.1445293201117992,,,,,
+free_coefficient_day_type,"Coefficient of log traffic volume, holidays and Obon as a separate day type",222576,4150,227,1.5006369866407792,,,,,

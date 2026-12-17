@@ -1,6 +1,6 @@
-"""Figures 1-4 and Supplementary Fig. 1 (PNG and PDF), prepared to the figure specifications of Nature Communications.
+"""Figures 1-4 and Supplementary Fig. 1 (PNG and PDF).
 
-Inputs: the files in results/ written by the analysis scripts (10, 11, 12, 20 and 21).
+Inputs: the files in results/ written by the analysis scripts (10, 11, 12, 20, 21 and 22).
 Outputs: figures/Fig{1..4}.{png,pdf} and figures/SupplementaryFig1.{png,pdf}
 Size: double column 180 mm (Figs. 1-3, Supplementary Fig. 1) or single column 88 mm (Fig. 4). Lines are 1 pt or wider. Text is 6.5-7.5 pt, panel letters are 8 pt bold lower case.
 Font: Arial if it is installed, otherwise Liberation Sans (metric-compatible with Arial), otherwise Helvetica. Set G_FONT to choose another font.
@@ -133,12 +133,13 @@ def boot(model, outcome, volume, key):
 
 a0 = hr('Fixed effects for hour', 'all', False); a1 = hr('Fixed effects for hour', 'all', True)
 f0 = boot('', 'all', False, 'all_no_volume'); ba = boot('', 'all', True, 'all'); bc = boot('', 'four_wheel_collision', True, 'four_wheel_collision')
-vol = HR[HR.outcome == 'volume_per_detector'].iloc[0]
+TCk = pd.read_csv(D + 'hourly_traffic_checks.csv').set_index('model').loc['volume_ratio']   # traffic volume itself, fixed effects of the main model (22_hourly_traffic_checks.py)
+vol = NS(rr=TCk.estimate, lo_robust=TCk.lo_bootstrap, hi_robust=TCk.hi_bootstrap)
 f, axs = plt.subplots(1, 2, figsize=(180 * MM, 72 * MM)); axs[0].set_position([0.265, 0.19, 0.18, 0.64]); axs[1].set_position([0.755, 0.19, 0.10, 0.64])
 ax = axs[0]; ref(ax, False)
 R = [('Time-of-day pattern common to all\nstations, before adding traffic volume', a0.rr, a0.lo_robust, a0.hi_robust, GRAY, False), ('Time-of-day pattern common to all\nstations, after adding traffic volume', a1.rr, a1.lo_robust, a1.hi_robust, GRAY, True), None,
      ('Pattern by station and day of the week,\nbefore adding traffic volume', f0.point, f0.lo_pct, f0.hi_pct, BLUE, False), ('Pattern by station and day of the week,\nafter adding traffic volume (main model)', ba.point, ba.lo_pct, ba.hi_pct, BLUE, True), None,
-     ('Ratio of observed hourly\nmotor vehicle traffic volume', vol.rr, vol.lo_robust, vol.hi_robust, ORANGE, True)]
+     ('Traffic volume ratio (pattern by\nstation and day of the week)', vol.rr, vol.lo_robust, vol.hi_robust, ORANGE, True)]
 ys = []; labs = []; y = 0
 for it in R:
     if it is None: y += 0.5; continue

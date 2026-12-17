@@ -1,0 +1,11 @@
+quantity,value
+Station-days,17185.0
+"Within-day range of hourly temperature, 25th percentile",4.15
+"Within-day range of hourly temperature, median",5.75
+"Within-day range of hourly temperature, 75th percentile",7.3
+Share of station-days with a within-day range of 5.0 deg C or more,0.6326447483270294
+Share of station-days with a within-day range of 10.0 deg C or more,0.02630200756473669
+Share of station-days that include both 29.4 and 34.4 deg C (95th percentile versus median),0.1647948792551644
+Share of station-days that include both 26.8 and 31.8 deg C (75th versus 25th percentile),0.23648530695373873
+Share of station-days that include both 30.0 and 35.0 deg C (35 versus 30 deg C),0.11387838231015421
+Share of station-days that include both 25.0 and 35.0 deg C,0.003898748908932208

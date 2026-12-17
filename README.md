@@ -9,7 +9,7 @@ The repository holds the station-day and station-hour datasets and the code for 
 - 793,011 police-recorded injury crashes in Japan during May–September 2019–2025 were linked to 686 weather stations in a time-stratified case-crossover analysis.
 - Days with ≥11 h of sunshine had 23% more crashes than days with <1 h (rate ratio 1.23, 95% confidence interval 1.21–1.25).
 - A prespecified October analysis replicated the association (1.024 per additional hour on days with sunshine, 1.022–1.027).
-- Within days at 40 stations in July–August, hours with 60 min of sunshine had 14.4% more crashes than hours with <30 min after adjustment for observed hourly traffic volume, temperature, precipitation and station-specific hourly patterns by weekday (1.144, 1.114–1.174).
+- Within days at 40 stations in July–August, hours with 60 min of sunshine had 14.4% more crashes than hours with <30 min after adjustment for observed hourly traffic volume, temperature, precipitation and station-specific hourly patterns by weekday (1.144, 1.114–1.174). Hours with 30 to <60 min of sunshine were in between (1.095, 1.070–1.116), and the observed hourly traffic volume was nearly identical in hours with 60 min and <30 min of sunshine (ratio 0.999, 0.997–1.000).
 - For daily maximum temperature (35.0 versus 27.4 °C on the crash day and the preceding day), the rate ratio fell from 1.099 to 0.998 after adjustment for sunshine duration.
 
 <p align="center"><img src="docs/images/map_crashes_sunshine.png" width="920" alt="Two maps of Japan with the weather stations as circles. Circle area shows the number of injury crashes. In map a, color shows the increase in crashes per additional hour of sunshine in the prefecture of the station. In map b, color shows the mean daily sunshine duration at the station"></p>
@@ -23,6 +23,8 @@ The repository holds the station-day and station-hour datasets and the code for 
 | Datasets (`data/`) | https://doi.org/10.5281/zenodo.24773500 | CC BY 4.0 |
 | Code (this repository, v1.0.0) | https://doi.org/10.5281/zenodo.24773529 | MIT |
 
+Additions after v1.0.0 (December 2026): Table 1 (`13`), the lag structure of temperature and sunshine duration (`14`), and five sensitivity analyses of the hourly analysis (`22`–`26`), with their results and bootstrap replicates. In Fig. 3a, the traffic volume ratio is now the estimate with the fixed effects of the main model (`22_hourly_traffic_checks.py`; 0.999, 0.997–1.000) instead of the estimate with fixed effects for hour common to all stations (1.000, 0.997–1.004), which stays in `results/hourly.csv`. The datasets in `data/` and the results of v1.0.0 are unchanged.
+
 ## Contents
 
 | Path | Content |
@@ -32,9 +34,16 @@ The repository holds the station-day and station-hour datasets and the code for 
 | `data/stations.csv` | The 769 weather stations in the datasets |
 | `code/10_daily_analysis.py` | Daily analysis of May–September (Results, first section; Fig. 1; Supplementary Table 1) |
 | `code/11_monthly_analysis.py` | October validation and analysis by month (Results, second section; Fig. 2; Supplementary Fig. 1; Supplementary Table 3) |
-| `code/12_temperature_analysis.py` | Temperature metrics with and without adjustment for sunshine duration (Results, fourth section; Fig. 4; Supplementary Table 2) |
+| `code/12_temperature_analysis.py` | Temperature metrics with and without adjustment for sunshine duration (Results, fourth section; Fig. 4; Supplementary Table 2a) |
+| `code/13_table1.py` | Table 1: station-days, injury crashes and weather by category of sunshine duration |
+| `code/14_temperature_lag_structure.py` | Daily maximum temperature under different lag structures of temperature and sunshine duration, on the same station-days (Supplementary Table 2b) |
 | `code/20_hourly_analysis.py` | Hourly analysis within the same station and day (Results, third section; Fig. 3) |
 | `code/21_hourly_bootstrap.py` | Cluster bootstrap for the hourly models |
+| `code/22_hourly_traffic_checks.py` | Checks of the traffic volume in the hourly analysis: traffic volume ratio with the fixed effects of the main model (Fig. 3a), and the main model with a free coefficient of log traffic volume |
+| `code/23_hourly_no_precipitation.py` | Hourly analysis restricted to hours and days without precipitation (Supplementary Table 5) |
+| `code/24_hourly_sunshine_categories.py` | Hourly analysis: rate ratios of both categories of sunshine duration in the hour and their contrast (Supplementary Table 4) |
+| `code/25_hourly_temperature_sunshine.py` | Hourly analysis: mutual adjustment of temperature and sunshine duration in the hour, with the rate ratios per 1 °C below and above 30 °C, and the within-day range of hourly temperature (Supplementary Table 6) |
+| `code/26_hourly_temperature_spline.py` | Hourly analysis: hourly temperature as a restricted cubic spline, with and without sunshine duration, for all eligible station-hours and for hours without precipitation in the hour and in the two preceding hours (Supplementary Table 7) |
 | `code/30_figures.py` | Figures 1–4 and Supplementary Fig. 1 |
 | `code/40_prefecture_analysis.py` | Rate ratio per 1 h of sunshine by prefecture of the weather station, and the data of the maps (not reported in the manuscript) |
 | `code/41_readme_map.py` | Maps of this README |
@@ -56,28 +65,42 @@ pip install -r requirements.txt
 sh run_all.sh
 ```
 
-`run_all.sh` reads only the files in `data/` and `results/bootstrap/`. It takes about 4 min on four cores and needs about 5 GB of memory. The files in `results/` and `figures/` are written again.
+`run_all.sh` reads only the files in `data/` and `results/bootstrap/`. It takes about 7 min on four cores and needs about 5 GB of memory. The files in `results/` and `figures/` are written again.
 
 The conditional Poisson regression is implemented in `code/common.py` (`cpois`). Within each stratum the counts are multinomial given the stratum total, so the stratum intercepts are not estimated. Standard errors are cluster-robust with the forecast regions of the Japan Meteorological Agency (JMA) as clusters.
 
 ### Bootstrap
 
-The confidence intervals of the hourly models with station × day of the week × hour fixed effects are percentile intervals from a cluster bootstrap of the 34 forecast regions. The replicates were computed in parallel runs, each with its own seed. A run with a given seed always gives the same sequence of replicates, so every file in `results/bootstrap/` can be computed again:
+The confidence intervals of the hourly models with station × day of the week × hour fixed effects are percentile intervals from a cluster bootstrap of the 34 forecast regions. The replicates were computed in parallel runs, each with its own seed. A run with a given seed always gives the same sequence of bootstrap samples, so every file in `results/bootstrap/` can be computed again:
 
 ```
 cd code
 python3 21_hourly_bootstrap.py run <model> <seed> <replicates>
-python3 21_hourly_bootstrap.py summarize
+python3 22_hourly_traffic_checks.py run <model> <seed> <replicates>
+python3 23_hourly_no_precipitation.py run <sample> <outcome> <seed> <replicates>
+python3 24_hourly_sunshine_categories.py run <outcome> <seed> <replicates>
+python3 25_hourly_temperature_sunshine.py run <seed> <replicates>
+python3 26_hourly_temperature_spline.py run <sample> <seed> <replicates>
+python3 <script> summarize
 ```
 
-| Model | Meaning | Seeds (replicates) | Total |
-|---|---|---|---|
-| `all` | All injury crashes, traffic volume as offset (main model) | 1 (50), 2 (50), 3 (75), 4 (75), 5 (50), 6 (50), 7 (825), 8 (825) | 2,000 |
-| `four_wheel_collision` | Collisions between four-wheeled vehicles, traffic volume as offset | 21 (225), 22 (225), 23 (200), 24 (225), 31–34 (100 each), 51–53 (200 each), 54 (125) | 2,000 |
-| `all_no_volume` | All injury crashes, without traffic volume | 61–64 (250 each) | 1,000 |
-| `evening` | Interaction between full sunshine and 16:00–18:59 | 11–14 (125 each) | 500 |
+| Script | Model or sample | Meaning | Seeds (replicates) | Total |
+|---|---|---|---|---|
+| 21 | `all` | All injury crashes, traffic volume as offset (main model) | 1 (50), 2 (50), 3 (75), 4 (75), 5 (50), 6 (50), 7 (825), 8 (825) | 2,000 |
+| 21 | `four_wheel_collision` | Collisions between four-wheeled vehicles, traffic volume as offset | 21 (225), 22 (225), 23 (200), 24 (225), 31–34 (100 each), 51–53 (200 each), 54 (125) | 2,000 |
+| 21 | `all_no_volume` | All injury crashes, without traffic volume | 61–64 (250 each) | 1,000 |
+| 21 | `evening` | Interaction between full sunshine and 16:00–18:59 | 11–14 (125 each) | 500 |
+| 22 | `volume_ratio` | Traffic volume per detector as the outcome, fixed effects of the main model | 101–104 (125 each) | 500 |
+| 22 | `free_coefficient` | Main model with log traffic volume as a covariate with a free coefficient instead of the offset | 201–204 (50 each), 205–208 (75 each) | 500 |
+| 23 | `C`, `all` / `four_wheel_collision` | Days with 0 mm of daily precipitation | 301–302 (100 each), 303–304 (150 each) / 311–312 (100 each), 313–314 (150 each) | 500 each |
+| 23 | `A`, `all` / `four_wheel_collision` | Hours with 0 mm of precipitation | 321–322 (100 each), 323–324 (150 each) / 331–332 (100 each), 333–334 (150 each) | 500 each |
+| 23 | `B`, `all` / `four_wheel_collision` | Hours from 08:00 with 0 mm of precipitation in the hour and in the two preceding hours | 341–342 (100 each), 343–344 (150 each) / 351–352 (100 each), 353–354 (150 each) | 500 each |
+| 24 | `all` / `four_wheel_collision` | Main model, both categories of sunshine duration in the hour (0.5 to <1.0 h and the full hour) | 401–404 (125 each) / 411–414 (125 each) | 500 each |
+| 25 | – | Main model, the model without the indicators of sunshine duration and the model without the temperature terms, fitted to the same bootstrap samples | 501–504 (125 each) | 500 |
+| 26 | `main` | Hourly temperature as a restricted cubic spline, with and without the indicators of sunshine duration, fitted to the same bootstrap samples | 601–604 (125 each) | 500 |
+| 26 | `B` | The same two models in hours from 08:00 with 0 mm of precipitation in the hour and in the two preceding hours | 611–614 (125 each) | 500 |
 
-One replicate takes 10–20 s on one core. `summarize` reads the files in the order of the seeds and also reports the interval from the first 1,000 replicates.
+One replicate of the main model takes about 4 s on one core when the process is limited to one thread (`OMP_NUM_THREADS=1`), which is recommended when several runs share the cores; a replicate with the free coefficient takes about 20 s, a replicate of script 25 about 10 s and a replicate of script 26 about 8–13 s. `21_hourly_bootstrap.py summarize` reads the files in the order of the seeds and also reports the interval from the first 1,000 replicates. The files written by `21_hourly_bootstrap.py` hold only the coefficient of the full hour of sunshine, so the interval for 0.5 to <1.0 h of sunshine comes from the separate replicates of `24_hourly_sunshine_categories.py`.
 
 ## Variables
 
@@ -180,11 +203,18 @@ Notes on the definitions:
 | RR per 1 h of sunshine, May–September (Fig. 2a) | `daily_per_hour.csv` |
 | October validation (Fig. 2) | `october.csv` |
 | RR per 1 h of sunshine by month, with indicators of snowfall and snow cover, December of 2019–2024 (Supplementary Fig. 1, Supplementary Table 3) | `monthly_per_hour.csv` |
-| Temperature metrics before and after adjustment for sunshine duration, correlation with sunshine duration (Fig. 4, Supplementary Table 2) | `temperature_metrics.csv` |
+| Temperature metrics before and after adjustment for sunshine duration, correlation with sunshine duration (Fig. 4, Supplementary Table 2a) | `temperature_metrics.csv` |
 | Daily maximum temperature of 33 °C versus 25 °C within categories of sunshine duration | `temperature_within_sunshine.csv` |
-| Hourly models: point estimates, traffic volume ratio, check with dummy variables (Fig. 3) | `hourly.csv` |
+| Table 1: station-days, injury crashes and weather by category of sunshine duration; characteristics of the crashes | `table1_by_sunshine.csv`, `table1_crashes.csv` |
+| Daily maximum temperature under different lag structures of temperature and sunshine duration (Supplementary Table 2b) | `temperature_lag_structure.csv` |
+| Hourly models: point estimates, traffic volume ratio with fixed effects for hour common to all stations, check with dummy variables (Fig. 3) | `hourly.csv` |
 | Bootstrap intervals of the hourly models (Fig. 3) and of the evening interaction | `hourly_bootstrap_intervals.csv` |
 | RR at 06:00–15:59 and 16:00–18:59 and their ratio | `hourly_evening.csv` |
+| Traffic volume ratio with the fixed effects of the main model (Fig. 3a); main model with a free coefficient of log traffic volume, also with public holidays and the Obon holiday period as a separate day type | `hourly_traffic_checks.csv` |
+| RR by category of sunshine duration in the hour, and the full hour relative to 0.5 to <1.0 h (Supplementary Table 4) | `hourly_sunshine_categories.csv` |
+| Hourly analysis restricted to hours and days without precipitation (Supplementary Table 5) | `hourly_no_precipitation.csv` |
+| Mutual adjustment of hourly temperature and sunshine duration, RR per 1 °C below and above 30 °C (Supplementary Table 6); within-day range of hourly temperature | `hourly_temperature_sunshine.csv`, `hourly_temperature_within_day.csv` |
+| Hourly temperature as a restricted cubic spline, with and without sunshine duration (Supplementary Table 7); fitted RR relative to 30 °C at every 0.5 °C | `hourly_temperature_spline.csv`, `hourly_temperature_spline_curve.csv` |
 
 In `daily_categories.csv` and `october.csv`, each row is one category of sunshine duration of one model (`sunshine`), with the rate ratio (`rr`) and the 95% confidence interval (`lo`, `hi`). `stations` and `station_days` count the stations with one or more crashes in the sample of the model and their station-days.
 
