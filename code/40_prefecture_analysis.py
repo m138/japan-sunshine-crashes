@@ -2,8 +2,11 @@
 
 The model is the per-hour model of 10_daily_analysis.py (May-September, linear term of sunshine duration and an indicator of days
 with 0 h), fitted to the stations of each prefecture. The 14 forecast regions of Hokkaido are one group. Standard errors are
-cluster-robust with stations as clusters. Nagano has no station at an elevation of 300 m or lower, so it has no estimate; crashes
-there are assigned to the nearest stations in the neighboring prefectures. These estimates are not reported in the manuscript.
+cluster-robust with the weeks as clusters (all stations of the prefecture in the same ISO week of the same year). A prefecture is
+one forecast region in most cases, so the clusters of the main analysis cannot be used, and most prefectures have fewer stations
+than the model has covariates, so stations are too few to serve as clusters. Nagano has no station at an elevation of 300 m or
+lower, so it has no estimate; crashes there are assigned to the nearest stations in the neighboring prefectures. The estimates
+for all injury crashes are reported in Supplementary Table 1c.
 
 The data of the interactive map also hold, for each station, the mean daily sunshine duration and the percentage of days in each
 category of sunshine duration (May-September), and for the whole country the rate ratios by category of the main model
@@ -24,7 +27,7 @@ OUTCOMES = ['all', 'bicycle', 'motorcycle']
 
 A, K = main_sample(); M = A[A.month >= 5].copy()
 M['pref'] = M.forecast_region.astype(int).where(M.forecast_region.astype(int) > 24, 1)
-region = M.forecast_region.copy(); M['forecast_region'] = M.station_id            # clusters: stations
+region = M.forecast_region.copy(); M['forecast_region'] = M.year.astype(str) + '_' + M.date.dt.isocalendar().week.astype(str)   # clusters: weeks
 rows = []
 for p, Q in M.groupby('pref'):
     for oc in OUTCOMES:

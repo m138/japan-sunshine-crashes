@@ -8,6 +8,8 @@ python3 11_monthly_analysis.py
 python3 12_temperature_analysis.py
 python3 13_table1.py
 python3 14_temperature_lag_structure.py
+python3 15_daily_additional_checks.py
+python3 16_temperature_curve.py
 python3 20_hourly_analysis.py
 python3 21_hourly_bootstrap.py summarize
 for s in 22_hourly_traffic_checks.py 23_hourly_no_precipitation.py 24_hourly_sunshine_categories.py 25_hourly_temperature_sunshine.py 26_hourly_temperature_spline.py; do

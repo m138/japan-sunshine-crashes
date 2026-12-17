@@ -14,7 +14,7 @@ The repository holds the station-day and station-hour datasets and the code for 
 
 <p align="center"><img src="docs/images/map_crashes_sunshine.png" width="920" alt="Two maps of Japan with the weather stations as circles. Circle area shows the number of injury crashes. In map a, color shows the increase in crashes per additional hour of sunshine in the prefecture of the station. In map b, color shows the mean daily sunshine duration at the station"></p>
 
-*Weather stations with one or more assigned injury crashes in May–September 2019–2025 (686 stations). Circle area: number of injury crashes. **a**, Color: how many more crashes occurred per additional hour of daily sunshine duration, estimated for the prefecture of the station with the model of the main analysis (46 prefectures, 0.9% to 3.0%; 1.7% for the whole country). **b**, Color: mean daily sunshine duration at the station in May–September 2019–2025 (4.3 to 7.0 h; 5.8 h over all station-days). Interactive map with crashes involving bicycles and motorcycles, the mean daily sunshine duration of each station and the values of each station: https://m138.github.io/japan-sunshine-crashes/ . Nagano has no station at an elevation of 300 m or lower. The estimates by prefecture are not reported in the manuscript. The insets show Okinawa Island. Map lines delineate study areas and do not necessarily depict accepted national boundaries. Made by `code/41_readme_map.py`.*
+*Weather stations with one or more assigned injury crashes in May–September 2019–2025 (686 stations). Circle area: number of injury crashes. **a**, Color: how many more crashes occurred per additional hour of daily sunshine duration, estimated for the prefecture of the station with the model of the main analysis (46 prefectures, 0.9% to 3.0%; 1.7% for the whole country). **b**, Color: mean daily sunshine duration at the station in May–September 2019–2025 (4.3 to 7.0 h; 5.8 h over all station-days). Interactive map with crashes involving bicycles and motorcycles, the mean daily sunshine duration of each station and the values of each station: https://m138.github.io/japan-sunshine-crashes/ . Nagano has no station at an elevation of 300 m or lower. The estimates by prefecture for all injury crashes are reported in Supplementary Table 1c of the manuscript; those for crashes involving bicycles and motorcycles are shown only on the interactive map. The insets show Okinawa Island. Map lines delineate study areas and do not necessarily depict accepted national boundaries. Made by `code/41_readme_map.py`.*
 
 ## Archived versions
 
@@ -23,7 +23,7 @@ The repository holds the station-day and station-hour datasets and the code for 
 | Datasets (`data/`) | https://doi.org/10.5281/zenodo.24773500 | CC BY 4.0 |
 | Code (this repository, v1.0.0) | https://doi.org/10.5281/zenodo.24773529 | MIT |
 
-Additions after v1.0.0 (December 2026): Table 1 (`13`), the lag structure of temperature and sunshine duration (`14`), and five sensitivity analyses of the hourly analysis (`22`–`26`), with their results and bootstrap replicates. In Fig. 3a, the traffic volume ratio is now the estimate with the fixed effects of the main model (`22_hourly_traffic_checks.py`; 0.999, 0.997–1.000) instead of the estimate with fixed effects for hour common to all stations (1.000, 0.997–1.004), which stays in `results/hourly.csv`. The datasets in `data/` and the results of v1.0.0 are unchanged.
+Additions after v1.0.0 (December 2026): Table 1 (`13`), the lag structure of temperature and sunshine duration (`14`), additional checks of the daily analysis (`15`: sunshine duration on the following day as a negative control exposure, each year, and working days versus Saturdays, Sundays and public holidays), the rate ratio along daily maximum temperature (`16`), and five sensitivity analyses of the hourly analysis (`22`–`26`), with their results and bootstrap replicates. The estimates by prefecture (`40`) are now reported in the manuscript (Supplementary Table 1c). In Fig. 3a, the traffic volume ratio is now the estimate with the fixed effects of the main model (`22_hourly_traffic_checks.py`; 0.999, 0.997–1.000) instead of the estimate with fixed effects for hour common to all stations (1.000, 0.997–1.004), which stays in `results/hourly.csv`. The confidence intervals by prefecture (`results/prefecture_per_hour.csv` and the interactive map) now use the weeks as clusters instead of the stations, because most prefectures have fewer stations than the model has covariates; the point estimates are unchanged. The datasets in `data/` and the other results of v1.0.0 are unchanged.
 
 ## Contents
 
@@ -32,11 +32,13 @@ Additions after v1.0.0 (December 2026): Table 1 (`13`), the lag structure of tem
 | `data/station_day.csv.gz` | Station-day dataset (1,957,363 rows): daily weather, numbers of injury crashes and daily traffic volume |
 | `data/station_hour.csv.gz` | Station-hour dataset (225,045 rows): 40 meteorological observatories, July–August, hours 06–18 |
 | `data/stations.csv` | The 769 weather stations in the datasets |
-| `code/10_daily_analysis.py` | Daily analysis of May–September (Results, first section; Fig. 1; Supplementary Table 1) |
+| `code/10_daily_analysis.py` | Daily analysis of May–September (Results, first section; Fig. 1; Supplementary Table 1a) |
 | `code/11_monthly_analysis.py` | October validation and analysis by month (Results, second section; Fig. 2; Supplementary Fig. 1; Supplementary Table 3) |
 | `code/12_temperature_analysis.py` | Temperature metrics with and without adjustment for sunshine duration (Results, fourth section; Fig. 4; Supplementary Table 2a) |
 | `code/13_table1.py` | Table 1: station-days, injury crashes and weather by category of sunshine duration |
 | `code/14_temperature_lag_structure.py` | Daily maximum temperature under different lag structures of temperature and sunshine duration, on the same station-days (Supplementary Table 2b) |
+| `code/15_daily_additional_checks.py` | Additional checks of the daily analysis: sunshine duration on the previous and the following day (the following day as a negative control exposure), each year, and working days versus Saturdays, Sundays and public holidays (Supplementary Table 1b) |
+| `code/16_temperature_curve.py` | Rate ratio along daily maximum temperature with and without adjustment for sunshine duration (Supplementary Table 2c) |
 | `code/20_hourly_analysis.py` | Hourly analysis within the same station and day (Results, third section; Fig. 3) |
 | `code/21_hourly_bootstrap.py` | Cluster bootstrap for the hourly models |
 | `code/22_hourly_traffic_checks.py` | Checks of the traffic volume in the hourly analysis: traffic volume ratio with the fixed effects of the main model (Fig. 3a), and the main model with a free coefficient of log traffic volume |
@@ -45,7 +47,7 @@ Additions after v1.0.0 (December 2026): Table 1 (`13`), the lag structure of tem
 | `code/25_hourly_temperature_sunshine.py` | Hourly analysis: mutual adjustment of temperature and sunshine duration in the hour, with the rate ratios per 1 °C below and above 30 °C, and the within-day range of hourly temperature (Supplementary Table 6) |
 | `code/26_hourly_temperature_spline.py` | Hourly analysis: hourly temperature as a restricted cubic spline, with and without sunshine duration, for all eligible station-hours and for hours without precipitation in the hour and in the two preceding hours (Supplementary Table 7) |
 | `code/30_figures.py` | Figures 1–4 and Supplementary Fig. 1 |
-| `code/40_prefecture_analysis.py` | Rate ratio per 1 h of sunshine by prefecture of the weather station, and the data of the maps (not reported in the manuscript) |
+| `code/40_prefecture_analysis.py` | Rate ratio per 1 h of sunshine by prefecture of the weather station (Supplementary Table 1c), and the data of the maps. Not run by `run_all.sh` |
 | `code/41_readme_map.py` | Maps of this README |
 | `docs/` | Interactive map (`index.html`, `map_data.json`, `land.geojson`) and the maps of this README |
 | `code/common.py`, `code/hourly_common.py` | Conditional Poisson regression, spline basis, covariates and model functions |
@@ -199,7 +201,9 @@ Notes on the definitions:
 | Item in the manuscript | File in `results/` |
 |---|---|
 | RR by category of sunshine duration, by party type and time of day, by month, on cool and hot days (Fig. 1) | `daily_categories.csv` |
-| Strata defined in four ways (Supplementary Table 1), traffic volume as the denominator, days without precipitation, measured values only | `daily_categories.csv` |
+| Strata defined in four ways (Supplementary Table 1a), traffic volume as the denominator, days without precipitation, measured values only | `daily_categories.csv` |
+| Sunshine duration on the previous and the following day, each year, working days and non-working days (Supplementary Table 1b) | `daily_additional_checks.csv` |
+| RR per 1 h of sunshine by prefecture of the weather station (Supplementary Table 1c; rows with `outcome` = `all`) | `prefecture_per_hour.csv` |
 | RR per 1 h of sunshine, May–September (Fig. 2a) | `daily_per_hour.csv` |
 | October validation (Fig. 2) | `october.csv` |
 | RR per 1 h of sunshine by month, with indicators of snowfall and snow cover, December of 2019–2024 (Supplementary Fig. 1, Supplementary Table 3) | `monthly_per_hour.csv` |
@@ -207,6 +211,7 @@ Notes on the definitions:
 | Daily maximum temperature of 33 °C versus 25 °C within categories of sunshine duration | `temperature_within_sunshine.csv` |
 | Table 1: station-days, injury crashes and weather by category of sunshine duration; characteristics of the crashes | `table1_by_sunshine.csv`, `table1_crashes.csv` |
 | Daily maximum temperature under different lag structures of temperature and sunshine duration (Supplementary Table 2b) | `temperature_lag_structure.csv` |
+| RR along daily maximum temperature, relative to the median, before and after adjustment for sunshine duration (Supplementary Table 2c) | `temperature_curve.csv` |
 | Hourly models: point estimates, traffic volume ratio with fixed effects for hour common to all stations, check with dummy variables (Fig. 3) | `hourly.csv` |
 | Bootstrap intervals of the hourly models (Fig. 3) and of the evening interaction | `hourly_bootstrap_intervals.csv` |
 | RR at 06:00–15:59 and 16:00–18:59 and their ratio | `hourly_evening.csv` |
@@ -228,4 +233,4 @@ Please cite the Zenodo records above. `CITATION.cff` holds the citation of the c
 
 ### Maps
 
-`results/prefecture_per_hour.csv` holds the rate ratio per 1 h of sunshine by prefecture of the weather station (all injury crashes, crashes involving bicycles, crashes involving motorcycles), with stations as clusters for the standard errors. The 14 forecast regions of Hokkaido are one group. In the interactive map, the color of the circles can be switched to the mean daily sunshine duration at the station in May–September 2019–2025, and the side panel shows the percentage of days in each category of daily sunshine duration (for a station) and the rate ratios by category of the main model (for the whole country, `results/daily_categories.csv`). The land background of the maps (`docs/land.geojson`) is made from the municipal boundaries of the 2020 Population Census (Statistics Bureau of Japan, e-Stat), generalized.
+`results/prefecture_per_hour.csv` holds the rate ratio per 1 h of sunshine by prefecture of the weather station (all injury crashes, crashes involving bicycles, crashes involving motorcycles). The standard errors are cluster-robust with the weeks as clusters (all stations of the prefecture in the same ISO week of the same year). The 14 forecast regions of Hokkaido are one group. In the interactive map, the color of the circles can be switched to the mean daily sunshine duration at the station in May–September 2019–2025, and the side panel shows the percentage of days in each category of daily sunshine duration (for a station) and the rate ratios by category of the main model (for the whole country, `results/daily_categories.csv`). The land background of the maps (`docs/land.geojson`) is made from the municipal boundaries of the 2020 Population Census (Statistics Bureau of Japan, e-Stat), generalized.
