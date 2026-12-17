@@ -23,7 +23,7 @@ The repository holds the station-day and station-hour datasets and the code for 
 | Datasets (`data/`) | https://doi.org/10.5281/zenodo.24773500 | CC BY 4.0 |
 | Code (this repository, v1.0.0) | https://doi.org/10.5281/zenodo.24773529 | MIT |
 
-Additions after v1.0.0 (December 2026): Table 1 (`13`), the lag structure of temperature and sunshine duration (`14`), additional checks of the daily analysis (`15`: sunshine duration on the following day as a negative control exposure, each year, and working days versus Saturdays, Sundays and public holidays), the rate ratio along daily maximum temperature (`16`), and five sensitivity analyses of the hourly analysis (`22`–`26`), with their results and bootstrap replicates. The estimates by prefecture (`40`) are now reported in the manuscript (Supplementary Table 1c). In Fig. 3a, the traffic volume ratio is now the estimate with the fixed effects of the main model (`22_hourly_traffic_checks.py`; 0.999, 0.997–1.000) instead of the estimate with fixed effects for hour common to all stations (1.000, 0.997–1.004), which stays in `results/hourly.csv`. The confidence intervals by prefecture (`results/prefecture_per_hour.csv` and the interactive map) now use the weeks as clusters instead of the stations, because most prefectures have fewer stations than the model has covariates; the point estimates are unchanged. The datasets in `data/` and the other results of v1.0.0 are unchanged.
+Additions after v1.0.0 (December 2026): Table 1 (`13`), the lag structure of temperature and sunshine duration (`14`), additional checks of the daily analysis (`15`: sunshine duration on the following day as a negative control exposure, each year, and working days versus Saturdays, Sundays and public holidays), the rate ratio along daily maximum temperature (`16`), five sensitivity analyses of the hourly analysis (`22`–`26`), with their results and bootstrap replicates, and two checks of the assignment of crashes to weather stations (`code/build/08_assignment_checks.py`, which needs the crash records): the daily analysis limited by the distance between the crash and the station, and the weather recorded by the police at the time of the crash by category of sunshine duration at the station. The estimates by prefecture (`40`) are now reported in the manuscript (Supplementary Table 1c). In Fig. 3a, the traffic volume ratio is now the estimate with the fixed effects of the main model (`22_hourly_traffic_checks.py`; 0.999, 0.997–1.000) instead of the estimate with fixed effects for hour common to all stations (1.000, 0.997–1.004), which stays in `results/hourly.csv`. The confidence intervals by prefecture (`results/prefecture_per_hour.csv` and the interactive map) now use the weeks as clusters instead of the stations, because most prefectures have fewer stations than the model has covariates; the point estimates are unchanged. The datasets in `data/` and the other results of v1.0.0 are unchanged.
 
 ## Contents
 
@@ -51,7 +51,7 @@ Additions after v1.0.0 (December 2026): Table 1 (`13`), the lag structure of tem
 | `code/41_readme_map.py` | Maps of this README |
 | `docs/` | Interactive map (`index.html`, `map_data.json`, `land.geojson`) and the maps of this README |
 | `code/common.py`, `code/hourly_common.py` | Conditional Poisson regression, spline basis, covariates and model functions |
-| `code/build/` | Retrieval of the source data and construction of the two datasets (steps 00–07) |
+| `code/build/` | Retrieval of the source data and construction of the two datasets (steps 00–07), and checks of the assignment of crashes to weather stations (step 08; Supplementary Tables 1b and 1d) |
 | `results/` | Output of the analysis scripts (CSV) |
 | `results/bootstrap/` | Bootstrap replicates used for the confidence intervals of the hourly models |
 | `figures/` | Output of `30_figures.py` (PDF and PNG) |
@@ -186,13 +186,16 @@ These scripts download the source data and build the two datasets. They are not 
 | 05 | `05_aggregate_traffic_volume.py` | Detector-day and detector-hour totals from the monthly JARTIC archives, and traffic volume by station and day |
 | 06 | `06_build_station_day.py` | `data/station_day.csv.gz`, `data/stations.csv` |
 | 07 | `07_build_station_hour.py` | `data/station_hour.csv.gz` |
+| 08 | `08_assignment_checks.py` | `results/distance_sensitivity.csv`, `results/distance_distribution.csv`, `results/recorded_weather_by_sunshine.csv` |
 
 Steps 02, 04, 05 (the `stations` step), 06 and 07 were run again from the saved source files on 3 December 2026, and the two datasets were identical to the files in `data/`. Steps 01 and 03 download about 82,000 pages from the JMA website. In step 05, each monthly archive is several GB, and the months were processed one at a time (May–September for the daily totals, July–August for the hourly totals of the grid cells in `grid_cells_hourly.txt`).
+
+Step 08 is an analysis, not a step of the construction. The datasets hold counts by station and day, so the distance between each crash and its weather station has to be computed from the crash table of step 04. The script assigns the crashes of April–September as in step 06, stops if the counts by station and day differ from `data/station_day.csv.gz`, and fits the models of the main analysis to the crashes within 20, 15, 10 and 5 km of the station. It also tabulates the weather that the police recorded at the time of the crash (clear, cloudy, rain, fog or snow) by category of sunshine duration at the station, for the crashes of the main analysis that occurred between sunrise and sunset. It was run on 18 December 2026 with the main record files downloaded again from the website of the National Police Agency on that day, and the counts were identical.
 
 Notes on the definitions:
 
 - Crashes are kept when the date is valid and the coordinates are inside Japan. Of the 875,243 injury crashes recorded for May–September, 875,171 remained, and of the 196,643 recorded for October, 196,635 remained.
-- Distances use a plane approximation (1 degree of latitude = 111 km; longitude scaled by the cosine of 35°).
+- Distances in steps 05–07 use a plane approximation (1 degree of latitude = 111 km; longitude scaled by the cosine of 35°). Step 08 assigns the crashes in the same way and then limits them by the great-circle distance between the crash and the station to which it was assigned.
 - A detector-day is valid when 276 or more of the 288 5-min values are available. Detectors with valid days on at least 95% of the days of the month are used.
 - In the JMA table of hourly values, the row for "h + 1 o'clock" holds the sunshine duration and precipitation of the 1 h before the time shown. These values are matched with the crashes in hour h.
 
@@ -203,7 +206,9 @@ Notes on the definitions:
 | RR by category of sunshine duration, by party type and time of day, by month, on cool and hot days (Fig. 1) | `daily_categories.csv` |
 | Strata defined in four ways (Supplementary Table 1a), traffic volume as the denominator, days without precipitation, measured values only | `daily_categories.csv` |
 | Sunshine duration on the previous and the following day, each year, working days and non-working days (Supplementary Table 1b) | `daily_additional_checks.csv` |
+| Crashes limited to those within 20, 15, 10 and 5 km of the weather station (Supplementary Table 1b; rows with `sunshine` = `per 1 h`), and the distribution of the distance between the crash and the station | `distance_sensitivity.csv`, `distance_distribution.csv` |
 | RR per 1 h of sunshine by prefecture of the weather station (Supplementary Table 1c; rows with `outcome` = `all`) | `prefecture_per_hour.csv` |
+| Weather recorded by the police at the time of the crash by category of sunshine duration at the station (Supplementary Table 1d) | `recorded_weather_by_sunshine.csv` |
 | RR per 1 h of sunshine, May–September (Fig. 2a) | `daily_per_hour.csv` |
 | October validation (Fig. 2) | `october.csv` |
 | RR per 1 h of sunshine by month, with indicators of snowfall and snow cover, December of 2019–2024 (Supplementary Fig. 1, Supplementary Table 3) | `monthly_per_hour.csv` |
