@@ -8,9 +8,9 @@ authors:
     affiliation: "Osaka Metropolitan University"
 license: MIT
 repository-code: "https://github.com/m138/japan-sunshine-crashes"
-version: "1.0.0"
-doi: "10.5281/zenodo.24773529"
-date-released: "2026-12-03"
+version: "1.1.0"
+doi: "10.5281/zenodo.25364160"
+date-released: "2026-12-18"
 keywords:
   - road traffic crashes
   - sunshine duration
